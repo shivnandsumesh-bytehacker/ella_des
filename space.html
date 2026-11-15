@@ -126,7 +126,7 @@
         <div id="game-container">
             <canvas id="spaceCanvas" width="540" height="600"></canvas>
             <div id="boss-ui">
-                <div id="boss-name-label">BOSS: SHIVNAND</div>
+                <div id="boss-name-label">BOSS: VANGUARD DESTROYER</div>
                 <div id="boss-hp-container"><div id="boss-hp-fill"></div></div>
             </div>
             <div id="announcement">WAVE 1</div>
@@ -155,7 +155,7 @@
             </button>
             <button class="mode-btn coop" onclick="startGame('COOP')">
                 👥 2-PLAYER LOCAL CO-OP
-                <span>Share keyboard • Bosses have 200% HP</span>
+                <span>Share keyboard • Bosses have balanced HP</span>
             </button>
             <button class="mode-btn hard" onclick="startGame('HARD')">
                 🔴 IRONMAN (HARD)
@@ -238,8 +238,8 @@
         let alienDir = 1, alienSpeed = 1, bossMode = false;
         
         let boss = { 
-            active: false, type: 'SHIVNAND', name: 'SHIVNAND', color: '#10b981', reward: 10000,
-            x: 200, y: -100, w: 110, h: 65, hp: 0, maxHp: 0, speed: 2, dir: 1, timer: 0, dropTimer: 0 
+            active: false, type: 'VANGUARD', name: 'BOSS: VANGUARD DESTROYER', color: '#10b981', reward: 10000,
+            x: 200, y: -100, w: 110, h: 65, hp: 0, maxHp: 0, speed: 1.8, dir: 1, timer: 0, dropTimer: 0 
         };
 
         const POWERUP_META = {
@@ -323,13 +323,13 @@
         }
 
         function spawnBossDrop(x, y) {
-            let pool = ['rapid', 'dual'];
-            if (boss.type === 'SHIVNAND') pool = ['spread', 'spread', 'heal', 'rapid', 'dual'];
-            else if (boss.type === 'CANMING') pool = ['plasma', 'plasma', 'shield', 'spread', 'rapid'];
-            else if (boss.type === 'YONGHAO') pool = ['omega', 'omega', 'emp', 'plasma', 'shield', 'heal'];
+            let pool = ['rapid', 'dual', 'heal', 'shield'];
+            if (boss.type === 'VANGUARD') pool = ['spread', 'heal', 'rapid', 'dual', 'shield'];
+            else if (boss.type === 'VOID') pool = ['plasma', 'shield', 'spread', 'rapid', 'heal', 'emp'];
+            else if (boss.type === 'SUPERNOVA') pool = ['omega', 'omega', 'emp', 'plasma', 'shield', 'heal', 'spread'];
             
             const chosen = pool[Math.floor(Math.random() * pool.length)];
-            powerups.push({ x, y, speed: 2.3, type: chosen });
+            powerups.push({ x, y, speed: 2.2, type: chosen });
         }
 
         function spawnAliens() {
@@ -339,30 +339,30 @@
             if (wave % 5 === 0) {
                 bossMode = true; boss.active = true;
                 
-                // Roll Boss Rarity: Shivnand (60%), Can Ming (30%), Yong Hao (10%)
+                // Roll Boss Rarity & Adjusted HP/Speed for better pacing
                 const roll = Math.random();
-                const baseHp = (75 + (wave * 20)) * difficulty.bossHp * (isCoop ? 1.8 : 1.0);
+                const baseHp = (55 + (wave * 14)) * difficulty.bossHp * (isCoop ? 1.5 : 1.0);
 
                 if (roll < 0.60) {
-                    boss.type = 'SHIVNAND';
-                    boss.name = 'BOSS: SHIVNAND (10,000 🪙)';
+                    boss.type = 'VANGUARD';
+                    boss.name = 'BOSS: VANGUARD DESTROYER (10,000 🪙)';
                     boss.color = '#10b981';
                     boss.maxHp = Math.round(baseHp);
-                    boss.speed = 2.0;
+                    boss.speed = 1.6;
                     boss.reward = 10000;
                 } else if (roll < 0.90) {
-                    boss.type = 'CANMING';
-                    boss.name = 'BOSS: CAN MING (25,000 🪙)';
+                    boss.type = 'VOID';
+                    boss.name = 'BOSS: VOID OVERLORD (25,000 🪙)';
                     boss.color = '#a855f7';
-                    boss.maxHp = Math.round(baseHp * 1.8);
-                    boss.speed = 2.8;
+                    boss.maxHp = Math.round(baseHp * 1.5);
+                    boss.speed = 2.2;
                     boss.reward = 25000;
                 } else {
-                    boss.type = 'YONGHAO';
-                    boss.name = '🔥 MYTHIC BOSS: YONG HAO (1,000,000 🪙)';
+                    boss.type = 'SUPERNOVA';
+                    boss.name = '🔥 MYTHIC BOSS: SUPERNOVA EMPEROR (1,000,000 🪙)';
                     boss.color = '#ef4444';
-                    boss.maxHp = Math.round(baseHp * 3.2);
-                    boss.speed = 3.6;
+                    boss.maxHp = Math.round(baseHp * 2.5);
+                    boss.speed = 2.8;
                     boss.reward = 1000000;
                 }
 
@@ -394,7 +394,7 @@
                         });
                     }
                 }
-                alienSpeed = (1 + (wave - 1) * 0.35) * difficulty.speed;
+                alienSpeed = (1 + (wave - 1) * 0.3) * difficulty.speed;
                 announce(`WAVE ${wave}`);
             }
             if (wave === 1) initBunkers();
@@ -436,10 +436,10 @@
 
         function startGame(mode) {
             isCoop = (mode === 'COOP');
-            if (mode === 'EASY') difficulty = { speed: 0.75, fireRate: 0.5, bossHp: 0.6, startLives: 5 };
-            else if (mode === 'COOP') difficulty = { speed: 1.0, fireRate: 1.5, bossHp: 2.0, startLives: 3 };
-            else if (mode === 'NORMAL') difficulty = { speed: 1.0, fireRate: 1.0, bossHp: 1.0, startLives: 3 };
-            else if (mode === 'HARD') difficulty = { speed: 1.3, fireRate: 1.6, bossHp: 1.5, startLives: 1 };
+            if (mode === 'EASY') difficulty = { speed: 0.75, fireRate: 0.5, bossHp: 0.5, startLives: 5 };
+            else if (mode === 'COOP') difficulty = { speed: 1.0, fireRate: 1.2, bossHp: 1.2, startLives: 3 };
+            else if (mode === 'NORMAL') difficulty = { speed: 1.0, fireRate: 1.0, bossHp: 0.8, startLives: 3 };
+            else if (mode === 'HARD') difficulty = { speed: 1.2, fireRate: 1.4, bossHp: 1.2, startLives: 1 };
 
             document.getElementById("start-modal").style.display = "none";
             document.getElementById("end-modal").style.display = "none";
@@ -543,17 +543,17 @@
         }
 
         function applyPowerup(p, type) {
-            if (type === 'dual') p.dualTimer = 500;
-            else if (type === 'rapid') p.rapidTimer = 500;
-            else if (type === 'spread') p.spreadTimer = 480;
-            else if (type === 'plasma') p.plasmaTimer = 450;
-            else if (type === 'omega') p.omegaTimer = 400;
+            if (type === 'dual') p.dualTimer = 600;
+            else if (type === 'rapid') p.rapidTimer = 600;
+            else if (type === 'spread') p.spreadTimer = 550;
+            else if (type === 'plasma') p.plasmaTimer = 500;
+            else if (type === 'omega') p.omegaTimer = 450;
             else if (type === 'heal') { p.lives = Math.min(6, p.lives + 1); announce("+1 LIFE RESTORED! ❤️", 1000); }
-            else if (type === 'shield') { p.invulnTimer = 360; announce("PHASE SHIELD ACTIVE! 🛡️", 1000); }
+            else if (type === 'shield') { p.invulnTimer = 420; announce("PHASE SHIELD ACTIVE! 🛡️", 1000); }
             else if (type === 'emp') {
                 alienBullets = [];
                 if (bossMode && boss.active) {
-                    boss.hp = Math.max(1, boss.hp - 25);
+                    boss.hp = Math.max(1, boss.hp - 35);
                     document.getElementById('boss-hp-fill').style.width = `${(boss.hp / boss.maxHp) * 100}%`;
                 }
                 screenShake = 20;
@@ -561,7 +561,7 @@
             }
             updateHUD();
             playSound('powerup');
-            addCoins(5);
+            addCoins(10);
         }
 
         function update() {
@@ -617,8 +617,8 @@
                         b.y = -100;
                         document.getElementById('boss-hp-fill').style.width = `${Math.max(0, (boss.hp / boss.maxHp) * 100)}%`;
                         
-                        // 5% chance per hit to drop boss powerup
-                        if (Math.random() < 0.05) {
+                        // Increased powerup drop rate during boss fights (15% per hit)
+                        if (Math.random() < 0.15) {
                             spawnBossDrop(boss.x + Math.random() * boss.w, boss.y + boss.h);
                         }
 
@@ -627,7 +627,7 @@
                             createExplosion(boss.x + boss.w/2, boss.y + boss.h/2, boss.color);
                             createExplosion(boss.x, boss.y, '#facc15');
                             createExplosion(boss.x + boss.w, boss.y, '#00f3ff');
-                            b.owner.score += 1000; updateHUD();
+                            b.owner.score += 2000; updateHUD();
                             addCoins(boss.reward);
                             announce(`${boss.type} DEFEATED!\n+${boss.reward.toLocaleString()} GOLD!`, 2800);
                             setTimeout(() => { wave++; document.getElementById("wave").innerText = wave; spawnAliens(); }, 3000);
@@ -639,12 +639,13 @@
                             a.alive = false;
                             b.y = -100;
                             b.owner.score += 10; updateHUD();
-                            addCoins(1);
+                            addCoins(2);
                             createExplosion(a.x, a.y, a.color);
                             
-                            if (Math.random() < 0.09) {
-                                const types = ['dual', 'rapid', 'spread'];
-                                powerups.push({ x: a.x + 8, y: a.y, speed: 2.3, type: types[Math.floor(Math.random()*types.length)] });
+                            // Increased regular alien powerup drop rate to 20%
+                            if (Math.random() < 0.20) {
+                                const types = ['dual', 'rapid', 'spread', 'heal', 'shield'];
+                                powerups.push({ x: a.x + 8, y: a.y, speed: 2.2, type: types[Math.floor(Math.random()*types.length)] });
                             }
                         }
                     });
@@ -657,27 +658,26 @@
                 boss.x += boss.speed * boss.dir * difficulty.speed;
                 if (boss.x <= 10 || boss.x + boss.w >= canvas.width - 10) boss.dir *= -1;
                 
-                // Guaranteed periodic powerup supply drop every ~3.5 seconds during boss fights
                 boss.dropTimer++;
-                if (boss.dropTimer > 210) {
+                if (boss.dropTimer > 150) {
                     boss.dropTimer = 0;
-                    spawnBossDrop(boss.x + boss.w/2, boss.y + boss.h);
+                    spawnBossDrop(boss.x + Math.random() * boss.w, boss.y + boss.h);
                 }
 
                 boss.timer++;
-                const fireInterval = (boss.type === 'YONGHAO' ? 32 : (boss.type === 'CANMING' ? 40 : 48)) / difficulty.fireRate;
+                const fireInterval = (boss.type === 'SUPERNOVA' ? 28 : (boss.type === 'VOID' ? 36 : 44)) / difficulty.fireRate;
                 if (boss.timer > fireInterval) {
                     boss.timer = 0;
-                    if (boss.type === 'SHIVNAND') {
-                        alienBullets.push({ x: boss.x + 20, y: boss.y + boss.h, vx: 0, vy: 5, w: 8, h: 16, color: '#10b981' });
-                        alienBullets.push({ x: boss.x + boss.w - 20, y: boss.y + boss.h, vx: 0, vy: 5, w: 8, h: 16, color: '#10b981' });
-                    } else if (boss.type === 'CANMING') {
-                        [-1.5, 0, 1.5].forEach(vx => {
-                            alienBullets.push({ x: boss.x + boss.w/2, y: boss.y + boss.h, vx, vy: 5.5, w: 9, h: 16, color: '#a855f7' });
+                    if (boss.type === 'VANGUARD') {
+                        alienBullets.push({ x: boss.x + 20, y: boss.y + boss.h, vx: 0, vy: 4.5, w: 8, h: 16, color: '#10b981' });
+                        alienBullets.push({ x: boss.x + boss.w - 20, y: boss.y + boss.h, vx: 0, vy: 4.5, w: 8, h: 16, color: '#10b981' });
+                    } else if (boss.type === 'VOID') {
+                        [-1.2, 0, 1.2].forEach(vx => {
+                            alienBullets.push({ x: boss.x + boss.w/2, y: boss.y + boss.h, vx, vy: 5.0, w: 9, h: 16, color: '#a855f7' });
                         });
-                    } else if (boss.type === 'YONGHAO') {
-                        [-3, -1.5, 0, 1.5, 3].forEach(vx => {
-                            alienBullets.push({ x: boss.x + boss.w/2, y: boss.y + boss.h, vx, vy: 6.0, w: 10, h: 18, color: '#ef4444' });
+                    } else if (boss.type === 'SUPERNOVA') {
+                        [-2.5, -1.2, 0, 1.2, 2.5].forEach(vx => {
+                            alienBullets.push({ x: boss.x + boss.w/2, y: boss.y + boss.h, vx, vy: 5.5, w: 10, h: 18, color: '#ef4444' });
                         });
                     }
                 }
@@ -685,7 +685,7 @@
                 let activeAliens = aliens.filter(a => a.alive);
                 if (activeAliens.length === 0) {
                     wave++;
-                    addCoins(10);
+                    addCoins(25);
                     document.getElementById("wave").innerText = wave;
                     spawnAliens();
                     return;
@@ -696,8 +696,8 @@
                     a.x += alienSpeed * alienDir;
                     if (a.x <= 10 || a.x + a.w >= canvas.width - 10) edgeHit = true;
                     
-                    if (Math.random() < 0.0015 * wave * difficulty.fireRate) {
-                        alienBullets.push({ x: a.x + a.w / 2, y: a.y + a.h, vx: 0, vy: 4, w: 4, h: 12, color: '#ff007f' });
+                    if (Math.random() < 0.001 * wave * difficulty.fireRate) {
+                        alienBullets.push({ x: a.x + a.w / 2, y: a.y + a.h, vx: 0, vy: 3.5, w: 4, h: 12, color: '#ff007f' });
                     }
                     
                     [p1, p2].forEach(p => {
@@ -721,7 +721,7 @@
                 ab.x += (ab.vx || 0);
                 ab.y += ab.vy;
                 bunkers.forEach(bk => {
-                    if (bk.alive && ab.x < bk.x + bk.w && ab.x + ab.w > bk.x && ab.y < bk.y + bk.h && ab.y + ab.h > bk.y) {
+                    if (bk.alive && ab.x < bk.x + bk.w && ab.x + bk.w > bk.x && ab.y < bk.y + bk.h && ab.y + bk.h > bk.y) {
                         bk.hp--; if(bk.hp<=0) bk.alive = false; ab.y = canvas.height + 100;
                     }
                 });
@@ -822,8 +822,7 @@
                 ctx.shadowBlur = 18; ctx.shadowColor = boss.color;
                 ctx.fillRect(boss.x, boss.y, boss.w, boss.h);
                 
-                // Boss Crown / Details for higher tiers
-                if (boss.type === 'CANMING' || boss.type === 'YONGHAO') {
+                if (boss.type === 'VOID' || boss.type === 'SUPERNOVA') {
                     ctx.fillStyle = "#facc15";
                     ctx.fillRect(boss.x + 15, boss.y - 10, boss.w - 30, 10);
                 }
