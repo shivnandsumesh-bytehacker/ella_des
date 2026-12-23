@@ -1,0 +1,1621 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>Block Blast 108 • Cyber Arcade</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@500;600;700;800&family=JetBrains+Mono:wght@600;700;800&family=Space+Grotesk:wght@700;800&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --bg1: #090d1a;
+            --bg2: #121c38;
+            --accent: #38bdf8;
+            --accent2: #f43f5e;
+            --panel: rgba(12, 17, 30, 0.86);
+            --border: rgba(255, 255, 255, 0.14);
+            --text: #f8fafc;
+            --muted: #94a3b8;
+            --gold: #facc15;
+        }
+
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+            user-select: none;
+            -webkit-user-select: none;
+            -webkit-touch-callout: none;
+        }
+
+        body {
+            background: linear-gradient(155deg, var(--bg1) 0%, var(--bg2) 100%);
+            color: var(--text);
+            font-family: 'Inter', system-ui, sans-serif;
+            width: 100vw;
+            height: 100vh;
+            height: 100dvh;
+            overflow: hidden;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: space-between;
+            padding: 10px 12px 12px 12px;
+            touch-action: none;
+            transition: background 0.65s ease;
+        }
+
+        #bg-pattern-canvas {
+            position: fixed;
+            inset: 0;
+            width: 100vw;
+            height: 100vh;
+            pointer-events: none;
+            z-index: 0;
+            opacity: 0.42;
+        }
+
+        .top-bar, .score-strip, .stage-wrap, .bottom-bar {
+            position: relative;
+            z-index: 2;
+            width: 100%;
+            max-width: 520px;
+        }
+
+        /* Header Navigation */
+        .top-bar {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            gap: 8px;
+            margin-bottom: 6px;
+        }
+
+        .pill-btn {
+            background: var(--panel);
+            border: 1px solid var(--border);
+            color: var(--text);
+            padding: 7px 11px;
+            border-radius: 10px;
+            font-family: 'JetBrains Mono', monospace;
+            font-size: 0.72rem;
+            font-weight: 700;
+            text-decoration: none;
+            cursor: pointer;
+            display: inline-flex;
+            align-items: center;
+            gap: 5px;
+            backdrop-filter: blur(10px);
+            transition: border-color 0.15s, transform 0.1s;
+        }
+        .pill-btn:hover { border-color: var(--accent); }
+        .pill-btn:active { transform: scale(0.96); }
+
+        .coin-pill {
+            color: var(--gold);
+            border-color: rgba(250, 204, 21, 0.35);
+        }
+
+        /* Score & Active Theme Strip */
+        .score-strip {
+            background: var(--panel);
+            border: 1px solid var(--border);
+            border-radius: 14px;
+            padding: 8px 14px;
+            display: grid;
+            grid-template-columns: 1fr auto 1fr;
+            align-items: center;
+            gap: 8px;
+            backdrop-filter: blur(10px);
+            margin-bottom: 8px;
+            box-shadow: 0 8px 24px rgba(0, 0, 0, 0.35);
+        }
+
+        .stat-col {
+            display: flex;
+            flex-direction: column;
+        }
+        .stat-col.right { align-items: flex-end; }
+        .stat-label {
+            font-family: 'JetBrains Mono', monospace;
+            font-size: 0.62rem;
+            color: var(--muted);
+            text-transform: uppercase;
+            letter-spacing: 0.8px;
+        }
+        .stat-val {
+            font-family: 'Space Grotesk', sans-serif;
+            font-size: 1.5rem;
+            font-weight: 800;
+            line-height: 1.1;
+            color: #fff;
+        }
+        .stat-val.best {
+            font-size: 1.15rem;
+            color: var(--gold);
+        }
+
+        .theme-center-badge {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            text-align: center;
+            cursor: pointer;
+            padding: 4px 10px;
+            border-radius: 10px;
+            background: rgba(255, 255, 255, 0.05);
+            border: 1px solid var(--border);
+            transition: border-color 0.2s;
+        }
+        .theme-center-badge:hover { border-color: var(--accent); }
+        #active-theme-name {
+            font-family: 'Space Grotesk', sans-serif;
+            font-size: 0.8rem;
+            font-weight: 800;
+            color: var(--accent);
+            white-space: nowrap;
+        }
+        #next-shift-label {
+            font-family: 'JetBrains Mono', monospace;
+            font-size: 0.58rem;
+            color: var(--muted);
+            margin-top: 2px;
+        }
+
+        /* Main Canvas Stage */
+        .stage-wrap {
+            flex: 1 1 0;
+            min-height: 0;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            position: relative;
+        }
+
+        #game-canvas {
+            max-width: 100%;
+            max-height: 100%;
+            aspect-ratio: 440 / 630;
+            display: block;
+            touch-action: none;
+            cursor: grab;
+        }
+        #game-canvas:active { cursor: grabbing; }
+
+        /* Theme Shift Notification Banner */
+        #theme-toast {
+            position: absolute;
+            top: 8px;
+            left: 50%;
+            transform: translateX(-50%) translateY(-18px) scale(0.92);
+            background: rgba(8, 12, 22, 0.94);
+            border: 1.5px solid var(--accent);
+            border-radius: 20px;
+            padding: 6px 16px;
+            font-family: 'JetBrains Mono', monospace;
+            font-size: 0.72rem;
+            font-weight: 800;
+            color: #fff;
+            pointer-events: none;
+            opacity: 0;
+            transition: all 0.28s cubic-bezier(0.22, 1, 0.36, 1);
+            white-space: nowrap;
+            box-shadow: 0 10px 28px rgba(0, 0, 0, 0.55);
+            z-index: 10;
+        }
+        #theme-toast.show {
+            opacity: 1;
+            transform: translateX(-50%) translateY(0) scale(1);
+        }
+
+        /* Bottom Controls Bar */
+        .bottom-bar {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            gap: 8px;
+            margin-top: 6px;
+        }
+
+        /* Modals */
+        .modal {
+            position: fixed;
+            inset: 0;
+            background: rgba(4, 7, 14, 0.86);
+            backdrop-filter: blur(8px);
+            display: none;
+            align-items: center;
+            justify-content: center;
+            padding: 16px;
+            z-index: 50;
+        }
+        .modal-card {
+            background: #0d1322;
+            border: 1.5px solid var(--accent);
+            border-radius: 16px;
+            padding: 20px;
+            width: min(640px, 96vw);
+            max-height: 86vh;
+            display: flex;
+            flex-direction: column;
+            box-shadow: 0 24px 60px rgba(0, 0, 0, 0.75);
+        }
+        .modal-head {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding-bottom: 12px;
+            border-bottom: 1px solid rgba(255, 255, 255, 0.1);
+            margin-bottom: 12px;
+        }
+        .modal-head h2 {
+            font-family: 'Space Grotesk', sans-serif;
+            font-size: 1.25rem;
+        }
+
+        .gallery-controls {
+            display: flex;
+            gap: 8px;
+            margin-bottom: 10px;
+            flex-wrap: wrap;
+        }
+        .gallery-search {
+            flex: 1;
+            min-width: 160px;
+            background: #070a12;
+            border: 1px solid #263148;
+            border-radius: 8px;
+            padding: 8px 12px;
+            color: #fff;
+            font-family: 'Inter', sans-serif;
+            font-size: 0.84rem;
+            outline: none;
+            user-select: text;
+            -webkit-user-select: text;
+        }
+        .gallery-search:focus { border-color: var(--accent); }
+
+        .cat-pills {
+            display: flex;
+            gap: 5px;
+            overflow-x: auto;
+            padding-bottom: 6px;
+            margin-bottom: 10px;
+        }
+        .cat-pill {
+            background: #141c2f;
+            border: 1px solid #263148;
+            color: #94a3b8;
+            padding: 5px 10px;
+            border-radius: 6px;
+            font-family: 'JetBrains Mono', monospace;
+            font-size: 0.66rem;
+            font-weight: 700;
+            cursor: pointer;
+            white-space: nowrap;
+        }
+        .cat-pill.active {
+            background: var(--accent);
+            color: #04070f;
+            border-color: var(--accent);
+        }
+
+        .theme-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(150px, 1fr));
+            gap: 8px;
+            overflow-y: auto;
+            padding-right: 4px;
+            flex: 1;
+        }
+        .t-card {
+            background: #080c16;
+            border: 1.5px solid #1e293b;
+            border-radius: 10px;
+            padding: 9px;
+            cursor: pointer;
+            transition: transform 0.12s, border-color 0.12s;
+            display: flex;
+            flex-direction: column;
+            gap: 6px;
+        }
+        .t-card:hover { transform: translateY(-2px); border-color: #64748b; }
+        .t-card.current { border-color: var(--accent); box-shadow: 0 0 14px rgba(56, 189, 248, 0.3); }
+
+        .t-swatches {
+            display: flex;
+            height: 16px;
+            border-radius: 4px;
+            overflow: hidden;
+        }
+        .t-swatches span { flex: 1; }
+        .t-name {
+            font-family: 'Space Grotesk', sans-serif;
+            font-size: 0.78rem;
+            font-weight: 700;
+            color: #f8fafc;
+        }
+        .t-meta {
+            font-family: 'JetBrains Mono', monospace;
+            font-size: 0.58rem;
+            color: #94a3b8;
+            display: flex;
+            justify-content: space-between;
+        }
+
+        .btn-primary {
+            background: var(--accent);
+            color: #030712;
+            border: none;
+            border-radius: 10px;
+            padding: 12px 18px;
+            font-family: 'Space Grotesk', sans-serif;
+            font-weight: 800;
+            font-size: 0.95rem;
+            cursor: pointer;
+            transition: filter 0.15s;
+        }
+        .btn-primary:hover { filter: brightness(1.1); }
+    </style>
+</head>
+<body>
+
+    <canvas id="bg-pattern-canvas"></canvas>
+
+    <!-- Top Navigation Bar -->
+    <div class="top-bar">
+        <a href="index.html" class="pill-btn">← Hub</a>
+        <div style="display:flex; gap:6px; align-items:center;">
+            <button class="pill-btn" id="mode-cycle-btn" onclick="cycleShiftMode()" title="Change when themes switch">🔀 500 + RND</button>
+            <button class="pill-btn" onclick="openThemeGallery()">🎨 108 Themes</button>
+            <div class="pill-btn coin-pill">🪙 <span id="wallet-coins">0</span></div>
+        </div>
+    </div>
+
+    <!-- Score & Active Theme Header -->
+    <div class="score-strip">
+        <div class="stat-col">
+            <span class="stat-label">SCORE</span>
+            <span class="stat-val" id="score-ui">0</span>
+        </div>
+
+        <div class="theme-center-badge" onclick="shiftRandomTheme('MANUAL SHUFFLE')" title="Tap to shuffle to a new theme!">
+            <span id="active-theme-name">#1 CYBER NEON</span>
+            <span id="next-shift-label">NEXT SHIFT AT 500</span>
+        </div>
+
+        <div class="stat-col right">
+            <span class="stat-label">👑 BEST</span>
+            <span class="stat-val best" id="best-ui">0</span>
+        </div>
+    </div>
+
+    <!-- Main 60FPS Canvas Playfield -->
+    <div class="stage-wrap">
+        <div id="theme-toast">🎨 THEME SHIFT: SAKURA DAWN (#13/108)</div>
+        <canvas id="game-canvas"></canvas>
+    </div>
+
+    <!-- Bottom Quick Controls -->
+    <div class="bottom-bar">
+        <button class="pill-btn" onclick="shiftRandomTheme('SHUFFLED')">🎲 Shuffle Theme</button>
+        <div style="font-family:'JetBrains Mono',monospace; font-size:0.64rem; color:var(--muted);" id="combo-status-ui">
+            DRAG PIECES TO 8×8 GRID
+        </div>
+        <button class="pill-btn" onclick="restartGame()">🔄 Restart</button>
+    </div>
+
+    <!-- 108-Theme Gallery Modal -->
+    <div id="gallery-modal" class="modal">
+        <div class="modal-card">
+            <div class="modal-head">
+                <div>
+                    <h2>🎨 108 Theme Vault</h2>
+                    <div style="font-family:'JetBrains Mono',monospace; font-size:0.68rem; color:var(--muted);">
+                        All 108 themes auto-rotate every 500 pts or randomly — tap any theme to preview & equip!
+                    </div>
+                </div>
+                <button class="pill-btn" onclick="closeModal('gallery-modal')">✕</button>
+            </div>
+
+            <div class="gallery-controls">
+                <input type="text" id="theme-search" class="gallery-search" placeholder="Search 108 themes (e.g. Sakura, Synthwave, Gold, Matrix)..." oninput="renderThemeGallery()">
+                <button class="pill-btn" onclick="shiftRandomTheme('RANDOM PICK'); renderThemeGallery();">🎲 Surprise Me</button>
+            </div>
+
+            <div class="cat-pills" id="cat-pills"></div>
+            <div class="theme-grid" id="theme-grid"></div>
+        </div>
+    </div>
+
+    <!-- Game Over Summary Modal -->
+    <div id="gameover-modal" class="modal">
+        <div class="modal-card" style="max-width:400px; text-align:center;">
+            <div style="font-family:'JetBrains Mono',monospace; font-size:0.75rem; color:var(--accent2); letter-spacing:1.5px;">NO SPACE LEFT</div>
+            <h2 style="font-family:'Space Grotesk',sans-serif; font-size:2rem; margin:6px 0 12px 0;">GAME OVER</h2>
+
+            <div style="display:grid; grid-template-columns:1fr 1fr; gap:10px; margin-bottom:14px;">
+                <div style="background:#070b14; border:1px solid #1e293b; border-radius:10px; padding:12px;">
+                    <div class="stat-label">FINAL SCORE</div>
+                    <div class="stat-val" id="go-score">0</div>
+                </div>
+                <div style="background:#070b14; border:1px solid #1e293b; border-radius:10px; padding:12px;">
+                    <div class="stat-label">BEST SCORE</div>
+                    <div class="stat-val best" id="go-best">0</div>
+                </div>
+            </div>
+
+            <div style="background:rgba(16, 185, 129, 0.1); border:1px solid rgba(16, 185, 129, 0.35); border-radius:10px; padding:12px; font-family:'JetBrains Mono',monospace; font-size:0.84rem; color:#34d399; margin-bottom:16px;">
+                <div>🪙 <strong id="go-coins">+0 Coins</strong> Banked to Hub Wallet</div>
+                <div style="font-size:0.7rem; color:var(--muted); margin-top:4px;" id="go-themes-seen">Themes Experienced: 1 / 108</div>
+            </div>
+
+            <div style="display:flex; gap:10px;">
+                <button class="btn-primary" style="flex:1;" onclick="restartGame()">▶ PLAY AGAIN</button>
+                <a href="index.html" class="pill-btn" style="padding:12px 16px;">HUB</a>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // =========================================================================
+        // 1. 108 CURATED DISTINCT THEMES (9 COLLECTIONS × 12 THEMES = 108 THEMES!)
+        // =========================================================================
+        function hslToHex(h, s, l) {
+            h = ((h % 360) + 360) % 360;
+            s /= 100; l /= 100;
+            const k = n => (n + h / 30) % 12;
+            const a = s * Math.min(l, 1 - l);
+            const f = n => l - a * Math.max(-1, Math.min(k(n) - 3, Math.min(9 - k(n), 1)));
+            const toHex = x => Math.round(255 * x).toString(16).padStart(2, '0');
+            return `#${toHex(f(0))}${toHex(f(8))}${toHex(f(4))}`;
+        }
+
+        function buildTheme(id, name, cat, baseHue, hueStep, sat, light, bgHue, bgSat, bgL, style, pattern) {
+            const blocks = [];
+            for (let i = 0; i < 6; i++) {
+                blocks.push(hslToHex(baseHue + i * hueStep, sat, light + ((i % 2) * 4 - 2)));
+            }
+            return {
+                id,
+                name,
+                cat,
+                style,
+                pattern,
+                bg1: hslToHex(bgHue, bgSat, bgL),
+                bg2: hslToHex(bgHue + 18, Math.min(90, bgSat + 10), bgL + 6),
+                boardBg: hslToHex(bgHue, Math.max(12, bgSat - 5), Math.max(4, bgL - 3)),
+                cellBg: hslToHex(bgHue + 6, Math.max(10, bgSat - 8), bgL + 4),
+                boardBorder: blocks[0],
+                accent: blocks[0],
+                accent2: blocks[2],
+                blocks
+            };
+        }
+
+        const RAW_THEME_SPECS = [
+            // 1. CYBER & NEON (1-12)
+            ['Cyber Neon', 'Cyber', 195, 36, 95, 58, 222, 48, 8, 'neon', 'grid'],
+            ['Synthwave 84', 'Cyber', 315, 28, 95, 60, 268, 55, 9, 'neon', 'diagonal'],
+            ['Matrix Rain', 'Cyber', 138, 14, 88, 50, 145, 50, 6, 'pixel', 'dots'],
+            ['Tokyo Midnight', 'Cyber', 345, 32, 92, 60, 235, 45, 9, 'glossy', 'stars'],
+            ['Laser Grid', 'Cyber', 180, 42, 96, 56, 200, 52, 7, 'neon', 'grid'],
+            ['Hyper Violet', 'Cyber', 272, 24, 90, 62, 265, 52, 10, 'crystal', 'rings'],
+            ['Glitch Core', 'Cyber', 338, 55, 96, 58, 280, 42, 7, 'pixel', 'diagonal'],
+            ['Electric Lime', 'Cyber', 92, 26, 92, 54, 110, 45, 7, 'neon', 'grid'],
+            ['Plasma Pulse', 'Cyber', 295, 35, 94, 60, 255, 50, 8, 'glass', 'rings'],
+            ['Arcade 1988', 'Cyber', 205, 48, 95, 56, 230, 55, 8, 'pixel', 'dots'],
+            ['Vapor Chill', 'Cyber', 175, 28, 84, 68, 252, 42, 14, 'candy', 'waves'],
+            ['Circuit Overclock', 'Cyber', 45, 30, 95, 56, 215, 40, 8, 'metal', 'grid'],
+
+            // 2. NATURE & EARTH (13-24)
+            ['Sakura Dawn', 'Nature', 336, 16, 82, 72, 330, 35, 13, 'candy', 'dots'],
+            ['Emerald Forest', 'Nature', 135, 18, 72, 48, 142, 42, 8, 'glossy', 'waves'],
+            ['Autumn Maple', 'Nature', 18, 15, 86, 54, 15, 45, 9, 'matte', 'diagonal'],
+            ['Bamboo Mist', 'Nature', 112, 16, 60, 56, 128, 30, 10, 'glass', 'waves'],
+            ['Desert Mirage', 'Nature', 34, 14, 80, 58, 28, 45, 11, 'matte', 'waves'],
+            ['Canyon Sunset', 'Nature', 8, 20, 85, 56, 10, 48, 10, 'glossy', 'diagonal'],
+            ['Lavender Field', 'Nature', 262, 16, 70, 68, 258, 38, 13, 'candy', 'dots'],
+            ['Tropical Palm', 'Nature', 152, 24, 82, 52, 168, 48, 9, 'glossy', 'waves'],
+            ['Mossy Hollow', 'Nature', 95, 18, 55, 46, 110, 32, 8, 'matte', 'dots'],
+            ['Sunflower Noon', 'Nature', 44, 14, 92, 56, 40, 46, 10, 'glossy', 'rings'],
+            ['Terracotta Clay', 'Nature', 14, 12, 65, 54, 16, 36, 10, 'matte', 'grid'],
+            ['Rainforest Canopy', 'Nature', 124, 22, 78, 46, 150, 48, 7, 'crystal', 'diagonal'],
+
+            // 3. OCEAN & ICE (25-36)
+            ['Arctic Frost', 'Ocean', 198, 12, 88, 70, 208, 48, 10, 'crystal', 'stars'],
+            ['Deep Abyss', 'Ocean', 210, 18, 82, 50, 224, 58, 6, 'glass', 'waves'],
+            ['Coral Reef', 'Ocean', 352, 30, 88, 62, 198, 55, 10, 'candy', 'waves'],
+            ['Glacial Mint', 'Ocean', 164, 14, 78, 62, 182, 44, 10, 'crystal', 'dots'],
+            ['Tidal Wave', 'Ocean', 202, 16, 90, 56, 212, 55, 9, 'glossy', 'waves'],
+            ['Biolume Cove', 'Ocean', 178, 22, 96, 56, 215, 62, 6, 'neon', 'rings'],
+            ['Frozen Aurora', 'Ocean', 155, 28, 86, 58, 225, 52, 8, 'glass', 'stars'],
+            ['Pacific Teal', 'Ocean', 184, 16, 74, 52, 194, 48, 9, 'matte', 'waves'],
+            ['Midnight Tide', 'Ocean', 222, 20, 76, 56, 232, 54, 7, 'glossy', 'rings'],
+            ['Iceberg Crystal', 'Ocean', 192, 10, 75, 76, 206, 40, 12, 'crystal', 'diagonal'],
+            ['Lagoon Breeze', 'Ocean', 168, 20, 84, 58, 188, 48, 10, 'glass', 'waves'],
+            ['Stormy Sea', 'Ocean', 208, 14, 45, 54, 215, 32, 9, 'metal', 'diagonal'],
+
+            // 4. FIRE & COSMIC (37-48)
+            ['Volcanic Magma', 'Cosmic', 14, 14, 95, 54, 8, 55, 8, 'glossy', 'rings'],
+            ['Solar Flare', 'Cosmic', 36, 14, 98, 58, 22, 58, 9, 'neon', 'rings'],
+            ['Nebula Dust', 'Cosmic', 284, 28, 88, 62, 260, 50, 8, 'crystal', 'stars'],
+            ['Supernova', 'Cosmic', 355, 24, 96, 60, 248, 52, 8, 'neon', 'stars'],
+            ['Blood Moon', 'Cosmic', 354, 10, 88, 50, 355, 52, 7, 'matte', 'rings'],
+            ['Event Horizon', 'Cosmic', 26, 40, 92, 54, 240, 35, 5, 'glass', 'rings'],
+            ['Stardust Gold', 'Cosmic', 46, 18, 90, 62, 235, 42, 8, 'crystal', 'stars'],
+            ['Martian Dust', 'Cosmic', 12, 12, 76, 52, 14, 48, 9, 'matte', 'dots'],
+            ['Meteor Shower', 'Cosmic', 200, 32, 90, 62, 230, 52, 7, 'neon', 'diagonal'],
+            ['Phoenix Ember', 'Cosmic', 22, 16, 94, 56, 12, 54, 8, 'crystal', 'waves'],
+            ['Comet Tail', 'Cosmic', 188, 24, 92, 64, 226, 56, 8, 'glass', 'stars'],
+            ['Eclipse Shadow', 'Cosmic', 38, 14, 85, 56, 240, 22, 5, 'metal', 'rings'],
+
+            // 5. CANDY & SWEETS (49-60)
+            ['Cotton Candy', 'Candy', 325, 35, 88, 72, 285, 40, 14, 'candy', 'dots'],
+            ['Matcha Latte', 'Candy', 98, 18, 58, 60, 102, 28, 11, 'matte', 'dots'],
+            ['Bubblegum Pop', 'Candy', 332, 22, 92, 66, 325, 44, 12, 'candy', 'rings'],
+            ['Berry Sorbet', 'Candy', 298, 22, 82, 62, 290, 42, 11, 'glossy', 'dots'],
+            ['Citrus Zest', 'Candy', 48, 20, 94, 58, 35, 46, 10, 'candy', 'diagonal'],
+            ['Peach Cream', 'Candy', 18, 14, 86, 70, 16, 38, 13, 'candy', 'waves'],
+            ['Mint Choco', 'Candy', 158, 12, 68, 60, 24, 32, 9, 'glossy', 'grid'],
+            ['Mango Tango', 'Candy', 34, 16, 96, 58, 24, 50, 10, 'candy', 'waves'],
+            ['Grape Soda', 'Candy', 274, 16, 84, 62, 272, 48, 10, 'glass', 'dots'],
+            ['Honey Glaze', 'Candy', 42, 10, 92, 58, 34, 48, 9, 'glossy', 'rings'],
+            ['Strawberry Milk', 'Candy', 346, 12, 84, 72, 344, 36, 14, 'candy', 'dots'],
+            ['Blue Raspberry', 'Candy', 196, 18, 94, 58, 206, 54, 10, 'candy', 'waves'],
+
+            // 6. LUXURY & METALS (61-72)
+            ['Midas Gold', 'Luxury', 45, 8, 92, 56, 40, 38, 7, 'metal', 'diagonal'],
+            ['Obsidian Luxe', 'Luxury', 42, 48, 76, 56, 225, 18, 5, 'metal', 'grid'],
+            ['Rose Quartz', 'Luxury', 342, 12, 68, 70, 340, 26, 11, 'crystal', 'stars'],
+            ['Royal Sapphire', 'Luxury', 224, 14, 86, 56, 228, 54, 8, 'crystal', 'grid'],
+            ['Emerald Crown', 'Luxury', 148, 14, 82, 48, 154, 46, 7, 'crystal', 'diagonal'],
+            ['Platinum Frost', 'Luxury', 210, 10, 24, 74, 215, 18, 9, 'metal', 'grid'],
+            ['Copper Steampunk', 'Luxury', 24, 12, 72, 52, 22, 34, 8, 'metal', 'rings'],
+            ['Titanium Slate', 'Luxury', 208, 14, 30, 58, 214, 24, 8, 'metal', 'diagonal'],
+            ['Ruby Velvet', 'Luxury', 348, 12, 86, 52, 348, 46, 8, 'crystal', 'rings'],
+            ['Amethyst Gem', 'Luxury', 278, 14, 76, 60, 276, 42, 9, 'crystal', 'stars'],
+            ['Jade Palace', 'Luxury', 160, 12, 64, 50, 162, 38, 8, 'glass', 'waves'],
+            ['Pearl Marble', 'Luxury', 200, 26, 36, 78, 220, 20, 13, 'glass', 'dots'],
+
+            // 7. RETRO & PIXEL (73-84)
+            ['GameBoy Classic', 'Retro', 82, 8, 44, 52, 86, 36, 10, 'pixel', 'grid'],
+            ['NES 8-Bit', 'Retro', 0, 52, 85, 56, 220, 30, 8, 'pixel', 'dots'],
+            ['CRT Amber', 'Retro', 36, 8, 94, 54, 32, 52, 7, 'pixel', 'grid'],
+            ['Commodore Blue', 'Retro', 218, 18, 76, 62, 228, 52, 11, 'pixel', 'grid'],
+            ['PICO-8 Pop', 'Retro', 340, 48, 88, 60, 232, 42, 10, 'pixel', 'dots'],
+            ['VHS Tracking', 'Retro', 188, 44, 84, 58, 245, 36, 9, 'pixel', 'diagonal'],
+            ['Pixel Dungeon', 'Retro', 26, 32, 66, 52, 20, 28, 8, 'pixel', 'grid'],
+            ['Floppy Disk', 'Retro', 212, 36, 80, 58, 216, 36, 9, 'matte', 'grid'],
+            ['Polaroid 79', 'Retro', 28, 28, 74, 62, 32, 28, 12, 'matte', 'dots'],
+            ['Cassette Tape', 'Retro', 14, 38, 82, 56, 222, 26, 8, 'pixel', 'diagonal'],
+            ['SNES Pastel', 'Retro', 252, 38, 68, 68, 246, 34, 12, 'pixel', 'dots'],
+            ['CRT Phosphor', 'Retro', 128, 10, 90, 52, 132, 48, 6, 'pixel', 'grid'],
+
+            // 8. DARK & HUSH (85-96)
+            ['HUSH Blackout', 'Dark', 352, 22, 88, 54, 225, 30, 5, 'metal', 'rings'],
+            ['Toxic Biohazard', 'Dark', 86, 18, 94, 52, 95, 42, 6, 'neon', 'diagonal'],
+            ['Haunted Crypt', 'Dark', 268, 22, 62, 52, 255, 34, 6, 'matte', 'stars'],
+            ['Crimson Shadow', 'Dark', 355, 16, 84, 48, 355, 38, 6, 'glossy', 'diagonal'],
+            ['Ghost Fog', 'Dark', 190, 14, 38, 68, 205, 22, 8, 'glass', 'waves'],
+            ['Void Stalker', 'Dark', 282, 26, 84, 56, 270, 48, 5, 'neon', 'rings'],
+            ['Midnight Coven', 'Dark', 310, 20, 74, 54, 285, 42, 7, 'crystal', 'stars'],
+            ['Venom Fang', 'Dark', 118, 24, 88, 50, 140, 42, 6, 'glossy', 'diagonal'],
+            ['Ashen Ruin', 'Dark', 22, 14, 34, 54, 20, 18, 7, 'matte', 'dots'],
+            ['Phantom Static', 'Dark', 198, 22, 58, 64, 215, 26, 7, 'pixel', 'grid'],
+            ['Abyssal Dread', 'Dark', 230, 18, 70, 48, 232, 52, 5, 'glass', 'waves'],
+            ['Malakor Gold', 'Dark', 44, 16, 92, 56, 350, 32, 5, 'metal', 'rings'],
+
+            // 9. ART & ABSTRACT (97-108)
+            ['Bauhaus Primary', 'Art', 0, 62, 88, 56, 220, 22, 10, 'matte', 'grid'],
+            ['Origami Paper', 'Art', 18, 44, 78, 68, 215, 24, 12, 'matte', 'diagonal'],
+            ['Stained Glass', 'Art', 210, 48, 90, 56, 230, 42, 9, 'crystal', 'grid'],
+            ['Blueprint CAD', 'Art', 206, 12, 85, 64, 214, 68, 12, 'glass', 'grid'],
+            ['Pop Art Comic', 'Art', 345, 58, 96, 58, 230, 38, 10, 'glossy', 'dots'],
+            ['Neon Graffiti', 'Art', 312, 52, 95, 58, 225, 32, 8, 'neon', 'diagonal'],
+            ['Nordic Minimal', 'Art', 198, 26, 38, 64, 210, 22, 11, 'matte', 'dots'],
+            ['Prism Spectrum', 'Art', 0, 58, 92, 58, 235, 36, 8, 'crystal', 'stars'],
+            ['Zen Garden', 'Art', 135, 22, 42, 56, 145, 20, 10, 'matte', 'rings'],
+            ['Watercolor Wash', 'Art', 185, 36, 70, 68, 215, 34, 13, 'glass', 'waves'],
+            ['Sunset Mirage', 'Art', 330, 26, 90, 62, 275, 46, 11, 'glossy', 'waves'],
+            ['Chalkboard Art', 'Art', 46, 46, 78, 70, 155, 24, 9, 'matte', 'dots']
+        ];
+
+        const THEMES = RAW_THEME_SPECS.map((s, idx) => buildTheme(idx + 1, ...s));
+
+        // =========================================================================
+        // 2. WEB AUDIO MARIMBA & COMBO CHIME SYNTHESIZER
+        // =========================================================================
+        let audioCtx = null;
+        function getAudio() {
+            if (!audioCtx) audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+            if (audioCtx && audioCtx.state === 'suspended') audioCtx.resume();
+            return audioCtx;
+        }
+
+        function playSfx(type, combo = 1) {
+            try {
+                const ctx = getAudio();
+                if (!ctx) return;
+                const t = ctx.currentTime;
+
+                if (type === 'pickup') {
+                    const o = ctx.createOscillator(), g = ctx.createGain();
+                    o.type = 'sine'; o.frequency.setValueAtTime(360, t); o.frequency.exponentialRampToValueAtTime(520, t + 0.06);
+                    g.gain.setValueAtTime(0.12, t); g.gain.exponentialRampToValueAtTime(0.001, t + 0.06);
+                    o.connect(g); g.connect(ctx.destination); o.start(t); o.stop(t + 0.06);
+                } else if (type === 'place') {
+                    const o = ctx.createOscillator(), g = ctx.createGain();
+                    o.type = 'triangle'; o.frequency.setValueAtTime(240, t); o.frequency.exponentialRampToValueAtTime(140, t + 0.08);
+                    g.gain.setValueAtTime(0.2, t); g.gain.exponentialRampToValueAtTime(0.001, t + 0.09);
+                    o.connect(g); g.connect(ctx.destination); o.start(t); o.stop(t + 0.09);
+                } else if (type === 'clear') {
+                    const base = 392 * Math.pow(1.08, Math.min(8, combo));
+                    [1, 1.25, 1.5, 2].forEach((mult, idx) => {
+                        const o = ctx.createOscillator(), g = ctx.createGain();
+                        o.type = 'triangle';
+                        o.frequency.setValueAtTime(base * mult, t + idx * 0.045);
+                        g.gain.setValueAtTime(0.18, t + idx * 0.045);
+                        g.gain.exponentialRampToValueAtTime(0.001, t + idx * 0.045 + 0.28);
+                        o.connect(g); g.connect(ctx.destination);
+                        o.start(t + idx * 0.045); o.stop(t + idx * 0.045 + 0.28);
+                    });
+                } else if (type === 'theme') {
+                    [523.25, 659.25, 783.99, 1046.5, 1318.5].forEach((f, idx) => {
+                        const o = ctx.createOscillator(), g = ctx.createGain();
+                        o.type = 'sine';
+                        o.frequency.setValueAtTime(f, t + idx * 0.04);
+                        g.gain.setValueAtTime(0.14, t + idx * 0.04);
+                        g.gain.exponentialRampToValueAtTime(0.001, t + idx * 0.04 + 0.32);
+                        o.connect(g); g.connect(ctx.destination);
+                        o.start(t + idx * 0.04); o.stop(t + idx * 0.04 + 0.32);
+                    });
+                } else if (type === 'gameover') {
+                    [300, 240, 180, 120].forEach((f, idx) => {
+                        const o = ctx.createOscillator(), g = ctx.createGain();
+                        o.type = 'sawtooth';
+                        o.frequency.setValueAtTime(f, t + idx * 0.11);
+                        g.gain.setValueAtTime(0.14, t + idx * 0.11);
+                        g.gain.exponentialRampToValueAtTime(0.001, t + idx * 0.11 + 0.22);
+                        o.connect(g); g.connect(ctx.destination);
+                        o.start(t + idx * 0.11); o.stop(t + idx * 0.11 + 0.22);
+                    });
+                }
+            } catch (e) {}
+        }
+
+        // =========================================================================
+        // 3. BLOCK SHAPES CATALOG (AUTHENTIC BLOCK BLAST SHAPES)
+        // =========================================================================
+        const SHAPES = [
+            // Single & Small
+            [[1]],
+            [[1, 1]],
+            [[1], [1]],
+            [[1, 1, 1]],
+            [[1], [1], [1]],
+            [[1, 1, 1, 1]],
+            [[1], [1], [1], [1]],
+            [[1, 1, 1, 1, 1]],
+            [[1], [1], [1], [1], [1]],
+            // Squares & Rectangles
+            [[1, 1], [1, 1]],
+            [[1, 1, 1], [1, 1, 1]],
+            [[1, 1], [1, 1], [1, 1]],
+            [[1, 1, 1], [1, 1, 1], [1, 1, 1]],
+            // Small Corners (2x2 L)
+            [[1, 0], [1, 1]],
+            [[0, 1], [1, 1]],
+            [[1, 1], [1, 0]],
+            [[1, 1], [0, 1]],
+            // Big L & J Shapes
+            [[1, 0, 0], [1, 0, 0], [1, 1, 1]],
+            [[0, 0, 1], [0, 0, 1], [1, 1, 1]],
+            [[1, 1, 1], [1, 0, 0], [1, 0, 0]],
+            [[1, 1, 1], [0, 0, 1], [0, 0, 1]],
+            [[1, 0], [1, 0], [1, 1]],
+            [[0, 1], [0, 1], [1, 1]],
+            [[1, 1, 1], [1, 0, 0]],
+            [[1, 1, 1], [0, 0, 1]],
+            // T-Shapes
+            [[1, 1, 1], [0, 1, 0]],
+            [[0, 1, 0], [1, 1, 1]],
+            [[1, 0], [1, 1], [1, 0]],
+            [[0, 1], [1, 1], [0, 1]],
+            // S & Z Shapes
+            [[1, 1, 0], [0, 1, 1]],
+            [[0, 1, 1], [1, 1, 0]],
+            [[1, 0], [1, 1], [0, 1]],
+            [[0, 1], [1, 1], [1, 0]],
+            // Diagonals
+            [[1, 0], [0, 1]],
+            [[0, 1], [1, 0]],
+            [[1, 0, 0], [0, 1, 0], [0, 0, 1]]
+        ];
+
+        // =========================================================================
+        // 4. GAME STATE, WALLET & THEME SHIFT ENGINE
+        // =========================================================================
+        const GRID = 8;
+        const LOGICAL_W = 440;
+        const LOGICAL_H = 630;
+        const CELL = 48;
+        const BOARD_SIZE = GRID * CELL; // 384
+        const BOARD_X = (LOGICAL_W - BOARD_SIZE) / 2; // 28
+        const BOARD_Y = 24;
+        const TRAY_Y = 524;
+        const TRAY_X = [82, 220, 358];
+
+        const canvas = document.getElementById('game-canvas');
+        const ctx = canvas.getContext('2d');
+        const bgCanvas = document.getElementById('bg-pattern-canvas');
+        const bgCtx = bgCanvas.getContext('2d');
+
+        function setupHiDPI() {
+            const dpr = Math.min(window.devicePixelRatio || 1, 2);
+            canvas.width = LOGICAL_W * dpr;
+            canvas.height = LOGICAL_H * dpr;
+            ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+
+            bgCanvas.width = window.innerWidth;
+            bgCanvas.height = window.innerHeight;
+        }
+        window.addEventListener('resize', setupHiDPI);
+        setupHiDPI();
+
+        // State
+        let board = [];          // 8x8: null or { colorIdx: 0..5, pop: 0..1 }
+        let tray = [null, null, null];
+        let score = 0;
+        let bestScore = parseInt(localStorage.getItem('blockblast_best')) || 0;
+        let sessionCoins = 0;
+        let combo = 0;
+        let nextMilestone = 500;
+        let gameOverFlag = false;
+
+        // Theme Shift Modes
+        const SHIFT_MODES = [
+            { id: 'HYBRID', label: '🔀 500 + RND' },
+            { id: 'MILESTONE', label: '🎯 EVERY 500' },
+            { id: 'CHAOS', label: '⚡ CHAOS RND' },
+            { id: 'LOCKED', label: '🔒 LOCKED' }
+        ];
+        let shiftModeIdx = 0;
+        let activeThemeIdx = 0;
+        let themesSeenSet = new Set([0]);
+        let selectedGalleryCat = 'ALL';
+
+        // Visual FX State
+        let particles = [];
+        let floatingTexts = [];
+        let clearFlashes = [];
+        let screenShake = 0;
+        let drag = null; // { slotIdx, piece, pointerId, x, y, offsetY, snapRow, snapCol, previewRows, previewCols }
+
+        function getWallet() { return parseInt(localStorage.getItem('arcade_coins')) || 0; }
+        function addHubCoins(raw) {
+            const mult = parseFloat(localStorage.getItem('arcade_multiplier')) || 1.0;
+            const gained = Math.max(1, Math.round(raw * mult));
+            const next = getWallet() + gained;
+            localStorage.setItem('arcade_coins', next);
+            sessionCoins += gained;
+            document.getElementById('wallet-coins').innerText = next.toLocaleString();
+            return gained;
+        }
+
+        function currentTheme() { return THEMES[activeThemeIdx]; }
+
+        function applyTheme(idx, reason = '') {
+            activeThemeIdx = ((idx % THEMES.length) + THEMES.length) % THEMES.length;
+            themesSeenSet.add(activeThemeIdx);
+            const t = currentTheme();
+
+            const root = document.documentElement;
+            root.style.setProperty('--bg1', t.bg1);
+            root.style.setProperty('--bg2', t.bg2);
+            root.style.setProperty('--accent', t.accent);
+            root.style.setProperty('--accent2', t.accent2);
+
+            document.getElementById('active-theme-name').innerText = `#${t.id} ${t.name.toUpperCase()}`;
+            updateNextShiftText();
+
+            if (reason) {
+                playSfx('theme');
+                const toast = document.getElementById('theme-toast');
+                toast.innerText = `🎨 ${reason}: ${t.name.toUpperCase()} (#${t.id}/108)`;
+                toast.classList.add('show');
+                clearTimeout(toast._t);
+                toast._t = setTimeout(() => toast.classList.remove('show'), 2500);
+
+                // Celebratory border particle burst!
+                for (let i = 0; i < 24; i++) {
+                    const edge = i % 4;
+                    let px = BOARD_X + Math.random() * BOARD_SIZE;
+                    let py = BOARD_Y + Math.random() * BOARD_SIZE;
+                    if (edge === 0) py = BOARD_Y;
+                    if (edge === 1) py = BOARD_Y + BOARD_SIZE;
+                    if (edge === 2) px = BOARD_X;
+                    if (edge === 3) px = BOARD_X + BOARD_SIZE;
+                    particles.push({
+                        x: px, y: py,
+                        vx: (Math.random() - 0.5) * 6,
+                        vy: (Math.random() - 0.5) * 6,
+                        size: Math.random() * 5 + 3,
+                        color: t.blocks[i % t.blocks.length],
+                        life: 1.0
+                    });
+                }
+            }
+        }
+
+        function shiftRandomTheme(reason = 'THEME SHIFT') {
+            let next = activeThemeIdx;
+            while (next === activeThemeIdx) {
+                next = Math.floor(Math.random() * THEMES.length);
+            }
+            applyTheme(next, reason);
+        }
+
+        function cycleShiftMode() {
+            shiftModeIdx = (shiftModeIdx + 1) % SHIFT_MODES.length;
+            document.getElementById('mode-cycle-btn').innerText = SHIFT_MODES[shiftModeIdx].label;
+            updateNextShiftText();
+            playSfx('pickup');
+        }
+
+        function updateNextShiftText() {
+            const mode = SHIFT_MODES[shiftModeIdx].id;
+            const el = document.getElementById('next-shift-label');
+            if (mode === 'LOCKED') el.innerText = 'THEME LOCKED';
+            else if (mode === 'CHAOS') el.innerText = 'SHIFTS ON EVERY CLEAR';
+            else el.innerText = `NEXT SHIFT AT ${nextMilestone.toLocaleString()}`;
+        }
+
+        // =========================================================================
+        // 5. CORE 8×8 BOARD LOGIC, SMART PIECE GENERATOR & LINE CLEARING
+        // =========================================================================
+        function createEmptyBoard() {
+            return Array.from({ length: GRID }, () => Array(GRID).fill(null));
+        }
+
+        function canPlaceShape(shape, row, col) {
+            for (let r = 0; r < shape.length; r++) {
+                for (let c = 0; c < shape[0].length; c++) {
+                    if (!shape[r][c]) continue;
+                    const br = row + r;
+                    const bc = col + c;
+                    if (br < 0 || br >= GRID || bc < 0 || bc >= GRID) return false;
+                    if (board[br][bc] !== null) return false;
+                }
+            }
+            return true;
+        }
+
+        function canFitAnywhere(shape) {
+            for (let r = 0; r < GRID; r++) {
+                for (let c = 0; c < GRID; c++) {
+                    if (canPlaceShape(shape, r, c)) return true;
+                }
+            }
+            return false;
+        }
+
+        function generateTrayPieces() {
+            const fitShapes = SHAPES.filter(s => canFitAnywhere(s));
+            for (let i = 0; i < 3; i++) {
+                // Guarantee at least the first two pieces are playable if any shape fits (classic Block Blast feel!)
+                const pool = (i < 2 && fitShapes.length > 0) ? fitShapes : SHAPES;
+                const shape = pool[Math.floor(Math.random() * pool.length)];
+                tray[i] = {
+                    shape,
+                    colorIdx: Math.floor(Math.random() * 6),
+                    scalePop: 0.1
+                };
+            }
+            checkGameOver();
+        }
+
+        function getPreviewClears(shape, row, col) {
+            const rowsToClear = [];
+            const colsToClear = [];
+
+            for (let r = 0; r < GRID; r++) {
+                let full = true;
+                for (let c = 0; c < GRID; c++) {
+                    const occupied = board[r][c] !== null ||
+                        (r >= row && r < row + shape.length && c >= col && c < col + shape[0].length && shape[r - row][c - col] === 1);
+                    if (!occupied) { full = false; break; }
+                }
+                if (full) rowsToClear.push(r);
+            }
+
+            for (let c = 0; c < GRID; c++) {
+                let full = true;
+                for (let r = 0; r < GRID; r++) {
+                    const occupied = board[r][c] !== null ||
+                        (r >= row && r < row + shape.length && c >= col && c < col + shape[0].length && shape[r - row][c - col] === 1);
+                    if (!occupied) { full = false; break; }
+                }
+                if (full) colsToClear.push(c);
+            }
+
+            return { rowsToClear, colsToClear };
+        }
+
+        function placePieceOnBoard(slotIdx, row, col) {
+            const piece = tray[slotIdx];
+            const shape = piece.shape;
+            let blockCount = 0;
+
+            for (let r = 0; r < shape.length; r++) {
+                for (let c = 0; c < shape[0].length; c++) {
+                    if (shape[r][c]) {
+                        board[row + r][col + c] = { colorIdx: piece.colorIdx, pop: 0.35 };
+                        blockCount++;
+                    }
+                }
+            }
+
+            tray[slotIdx] = null;
+            playSfx('place');
+            addScore(blockCount * 2, BOARD_X + (col + shape[0].length / 2) * CELL, BOARD_Y + (row + shape.length / 2) * CELL, false);
+
+            // Evaluate Completed Rows & Columns
+            const fullRows = [];
+            const fullCols = [];
+            for (let r = 0; r < GRID; r++) {
+                if (board[r].every(cell => cell !== null)) fullRows.push(r);
+            }
+            for (let c = 0; c < GRID; c++) {
+                let allFilled = true;
+                for (let r = 0; r < GRID; r++) if (board[r][c] === null) { allFilled = false; break; }
+                if (allFilled) fullCols.push(c);
+            }
+
+            const totalLines = fullRows.length + fullCols.length;
+            const theme = currentTheme();
+
+            if (totalLines > 0) {
+                combo++;
+                playSfx('clear', combo);
+                screenShake = Math.min(14, 4 + totalLines * 3);
+
+                // Spawn Particles & Flash Beams
+                fullRows.forEach(r => {
+                    clearFlashes.push({ x: BOARD_X, y: BOARD_Y + r * CELL, w: BOARD_SIZE, h: CELL, alpha: 0.9, color: theme.accent });
+                    for (let c = 0; c < GRID; c++) {
+                        spawnCellBurst(r, c, theme.blocks[board[r][c]?.colorIdx ?? 0]);
+                    }
+                });
+                fullCols.forEach(c => {
+                    clearFlashes.push({ x: BOARD_X + c * CELL, y: BOARD_Y, w: CELL, h: BOARD_SIZE, alpha: 0.9, color: theme.accent });
+                    for (let r = 0; r < GRID; r++) {
+                        spawnCellBurst(r, c, theme.blocks[board[r][c]?.colorIdx ?? 0]);
+                    }
+                });
+
+                fullRows.forEach(r => { for (let c = 0; c < GRID; c++) board[r][c] = null; });
+                fullCols.forEach(c => { for (let r = 0; r < GRID; r++) board[r][c] = null; });
+
+                const linePoints = totalLines * 35 * (totalLines > 1 ? totalLines : 1) + (combo > 1 ? combo * 25 : 0);
+                const cx = BOARD_X + BOARD_SIZE / 2;
+                const cy = BOARD_Y + BOARD_SIZE / 2;
+
+                const praise = totalLines >= 4 ? 'UNBELIEVABLE!' : (totalLines === 3 ? 'AMAZING!' : (totalLines === 2 ? 'GREAT!' : 'CLEAR!'));
+                const label = combo > 1 ? `${praise} COMBO x${combo}` : praise;
+                floatingTexts.push({ text: label, x: cx, y: cy - 22, vy: -1.4, life: 1.0, size: 22, color: '#facc15' });
+                addScore(linePoints, cx, cy + 8, true);
+                addHubCoins(totalLines * 12 * combo);
+
+                document.getElementById('combo-status-ui').innerText = `🔥 STREAK COMBO x${combo}!`;
+
+                // Check All-Clear Bonus!
+                const isAllClear = board.every(r => r.every(cell => cell === null));
+                if (isAllClear) {
+                    floatingTexts.push({ text: '🌟 ALL CLEAR +300!', x: cx, y: cy - 52, vy: -1.2, life: 1.3, size: 24, color: '#34d399' });
+                    addScore(300, cx, cy, false);
+                    addHubCoins(150);
+                    if (SHIFT_MODES[shiftModeIdx].id !== 'LOCKED') {
+                        shiftRandomTheme('ALL CLEAR SHIFT');
+                    }
+                } else {
+                    // Check Chaos / Random Combo Theme Shift!
+                    const mode = SHIFT_MODES[shiftModeIdx].id;
+                    if (mode === 'CHAOS') {
+                        shiftRandomTheme('CHAOS SHIFT');
+                    } else if (mode === 'HYBRID' && (totalLines >= 3 || (combo >= 3 && Math.random() < 0.45))) {
+                        shiftRandomTheme('RANDOM COMBO SHIFT');
+                    }
+                }
+            } else {
+                combo = 0;
+                document.getElementById('combo-status-ui').innerText = 'CLEAR LINES TO BUILD COMBO';
+            }
+
+            if (tray.every(p => p === null)) {
+                generateTrayPieces();
+            } else {
+                checkGameOver();
+            }
+        }
+
+        function addScore(pts, fxX, fxY, showBig) {
+            score += pts;
+            document.getElementById('score-ui').innerText = score.toLocaleString();
+            if (score > bestScore) {
+                bestScore = score;
+                localStorage.setItem('blockblast_best', bestScore);
+                document.getElementById('best-ui').innerText = bestScore.toLocaleString();
+            }
+
+            if (showBig) {
+                floatingTexts.push({ text: `+${pts}`, x: fxX, y: fxY, vy: -1.2, life: 1.0, size: 19, color: '#ffffff' });
+            }
+
+            // Guaranteed Every-500-Points Milestone Theme Shift!
+            const mode = SHIFT_MODES[shiftModeIdx].id;
+            if (score >= nextMilestone) {
+                while (score >= nextMilestone) nextMilestone += 500;
+                if (mode === 'HYBRID' || mode === 'MILESTONE' || mode === 'CHAOS') {
+                    shiftRandomTheme(`${nextMilestone - 500} PTS MILESTONE`);
+                    addHubCoins(50);
+                }
+            }
+            updateNextShiftText();
+        }
+
+        function spawnCellBurst(r, c, color) {
+            const cx = BOARD_X + c * CELL + CELL / 2;
+            const cy = BOARD_Y + r * CELL + CELL / 2;
+            for (let i = 0; i < 6; i++) {
+                particles.push({
+                    x: cx, y: cy,
+                    vx: (Math.random() - 0.5) * 7,
+                    vy: (Math.random() - 0.5) * 7 - 1,
+                    size: Math.random() * 6 + 3,
+                    color,
+                    life: 1.0
+                });
+            }
+        }
+
+        function checkGameOver() {
+            const remaining = tray.filter(p => p !== null);
+            if (remaining.length === 0) return;
+            const anyFits = remaining.some(p => canFitAnywhere(p.shape));
+            if (!anyFits) {
+                gameOverFlag = true;
+                playSfx('gameover');
+                setTimeout(() => {
+                    document.getElementById('go-score').innerText = score.toLocaleString();
+                    document.getElementById('go-best').innerText = bestScore.toLocaleString();
+                    document.getElementById('go-coins').innerText = `+${sessionCoins.toLocaleString()} Coins`;
+                    document.getElementById('go-themes-seen').innerText = `Themes Experienced This Run: ${themesSeenSet.size} / 108`;
+                    document.getElementById('gameover-modal').style.display = 'flex';
+                }, 650);
+            }
+        }
+
+        function restartGame() {
+            document.getElementById('gameover-modal').style.display = 'none';
+            board = createEmptyBoard();
+            score = 0;
+            sessionCoins = 0;
+            combo = 0;
+            nextMilestone = 500;
+            gameOverFlag = false;
+            drag = null;
+            particles = [];
+            floatingTexts = [];
+            clearFlashes = [];
+            themesSeenSet = new Set([activeThemeIdx]);
+            document.getElementById('score-ui').innerText = '0';
+            document.getElementById('best-ui').innerText = bestScore.toLocaleString();
+            document.getElementById('combo-status-ui').innerText = 'DRAG PIECES TO 8×8 GRID';
+            updateNextShiftText();
+            generateTrayPieces();
+        }
+
+        // =========================================================================
+        // 6. POINTER EVENTS (BUTTER-SMOOTH TOUCH & MOUSE DRAG-AND-DROP)
+        // =========================================================================
+        function toLogical(clientX, clientY) {
+            const rect = canvas.getBoundingClientRect();
+            return {
+                x: (clientX - rect.left) * (LOGICAL_W / rect.width),
+                y: (clientY - rect.top) * (LOGICAL_H / rect.height)
+            };
+        }
+
+        function computeSnap(piece, centerX, centerY) {
+            const rows = piece.shape.length;
+            const cols = piece.shape[0].length;
+            const leftX = centerX - (cols * CELL) / 2;
+            const topY = centerY - (rows * CELL) / 2;
+
+            const exactCol = (leftX - BOARD_X) / CELL;
+            const exactRow = (topY - BOARD_Y) / CELL;
+            const roundCol = Math.round(exactCol);
+            const roundRow = Math.round(exactRow);
+
+            // Direct snap check
+            if (canPlaceShape(piece.shape, roundRow, roundCol)) {
+                return { row: roundRow, col: roundCol };
+            }
+
+            // Magnetic 1-cell forgiveness for effortless iPad touch placement
+            let best = null, bestDist = 0.72;
+            for (let dr = -1; dr <= 1; dr++) {
+                for (let dc = -1; dc <= 1; dc++) {
+                    const nr = roundRow + dr, nc = roundCol + dc;
+                    const dist = Math.hypot(nr - exactRow, nc - exactCol);
+                    if (dist < bestDist && canPlaceShape(piece.shape, nr, nc)) {
+                        bestDist = dist;
+                        best = { row: nr, col: nc };
+                    }
+                }
+            }
+            return best;
+        }
+
+        canvas.addEventListener('pointerdown', e => {
+            if (gameOverFlag) return;
+            getAudio();
+            const pos = toLogical(e.clientX, e.clientY);
+
+            // Check which of the 3 tray slots was grabbed
+            if (pos.y > BOARD_Y + BOARD_SIZE - 8) {
+                let bestSlot = -1, minDist = 85;
+                for (let i = 0; i < 3; i++) {
+                    if (!tray[i]) continue;
+                    const d = Math.hypot(pos.x - TRAY_X[i], pos.y - TRAY_Y);
+                    if (d < minDist) { minDist = d; bestSlot = i; }
+                }
+                if (bestSlot !== -1) {
+                    const isTouch = e.pointerType === 'touch';
+                    drag = {
+                        slotIdx: bestSlot,
+                        piece: tray[bestSlot],
+                        pointerId: e.pointerId,
+                        x: pos.x,
+                        y: pos.y,
+                        offsetY: isTouch ? -82 : -18,
+                        snap: null,
+                        preview: null
+                    };
+                    canvas.setPointerCapture?.(e.pointerId);
+                    playSfx('pickup');
+                    updateDragSnap();
+                }
+            }
+        });
+
+        function updateDragSnap() {
+            if (!drag) return;
+            const cx = drag.x;
+            const cy = drag.y + drag.offsetY;
+            drag.snap = computeSnap(drag.piece, cx, cy);
+            drag.preview = drag.snap ? getPreviewClears(drag.piece.shape, drag.snap.row, drag.snap.col) : null;
+        }
+
+        canvas.addEventListener('pointermove', e => {
+            if (!drag || e.pointerId !== drag.pointerId) return;
+            const pos = toLogical(e.clientX, e.clientY);
+            drag.x = pos.x;
+            drag.y = pos.y;
+            updateDragSnap();
+        });
+
+        function finishDrag(e) {
+            if (!drag || e.pointerId !== drag.pointerId) return;
+            if (drag.snap) {
+                placePieceOnBoard(drag.slotIdx, drag.snap.row, drag.snap.col);
+            }
+            drag = null;
+        }
+        canvas.addEventListener('pointerup', finishDrag);
+        canvas.addEventListener('pointercancel', finishDrag);
+
+        // =========================================================================
+        // 7. 8 DISTINCT BLOCK ART STYLES & BACKGROUND PATTERN RENDERER
+        // =========================================================================
+        function roundRectPath(c, x, y, w, h, r) {
+            c.beginPath();
+            c.moveTo(x + r, y);
+            c.arcTo(x + w, y, x + w, y + h, r);
+            c.arcTo(x + w, y + h, x, y + h, r);
+            c.arcTo(x, y + h, x, y, r);
+            c.arcTo(x, y, x + w, y, r);
+            c.closePath();
+        }
+
+        function drawStyledBlock(c, x, y, size, color, style, alpha = 1) {
+            c.save();
+            c.globalAlpha = alpha;
+            const pad = Math.max(1.5, size * 0.055);
+            const bx = x + pad, by = y + pad, bw = size - pad * 2, bh = size - pad * 2;
+            const rad = style === 'pixel' ? 2 : (style === 'candy' ? bw * 0.34 : bw * 0.18);
+
+            if (style === 'neon') {
+                roundRectPath(c, bx, by, bw, bh, rad);
+                c.fillStyle = 'rgba(6, 10, 20, 0.85)';
+                c.fill();
+                c.lineWidth = Math.max(2, size * 0.075);
+                c.strokeStyle = color;
+                c.shadowColor = color;
+                c.shadowBlur = 10;
+                c.stroke();
+                c.shadowBlur = 0;
+                roundRectPath(c, bx + bw * 0.22, by + bh * 0.22, bw * 0.56, bh * 0.56, rad * 0.5);
+                c.fillStyle = color;
+                c.globalAlpha = alpha * 0.45;
+                c.fill();
+            } else if (style === 'crystal') {
+                roundRectPath(c, bx, by, bw, bh, rad);
+                c.fillStyle = color;
+                c.fill();
+                // Diamond facets
+                c.fillStyle = 'rgba(255,255,255,0.34)';
+                c.beginPath();
+                c.moveTo(bx, by); c.lineTo(bx + bw, by); c.lineTo(bx + bw * 0.5, by + bh * 0.5);
+                c.closePath(); c.fill();
+                c.fillStyle = 'rgba(0,0,0,0.24)';
+                c.beginPath();
+                c.moveTo(bx, by + bh); c.lineTo(bx + bw, by + bh); c.lineTo(bx + bw * 0.5, by + bh * 0.5);
+                c.closePath(); c.fill();
+                c.strokeStyle = 'rgba(255,255,255,0.5)';
+                c.lineWidth = 1.2;
+                roundRectPath(c, bx, by, bw, bh, rad);
+                c.stroke();
+            } else if (style === 'glass') {
+                roundRectPath(c, bx, by, bw, bh, rad);
+                c.fillStyle = color;
+                c.globalAlpha = alpha * 0.72;
+                c.fill();
+                c.globalAlpha = alpha;
+                c.strokeStyle = 'rgba(255,255,255,0.55)';
+                c.lineWidth = 1.5;
+                c.stroke();
+                c.fillStyle = 'rgba(255,255,255,0.32)';
+                c.beginPath();
+                c.moveTo(bx + 4, by + 3); c.lineTo(bx + bw - 4, by + 3); c.lineTo(bx + 4, by + bh * 0.6);
+                c.closePath(); c.fill();
+            } else if (style === 'pixel') {
+                c.fillStyle = color;
+                c.fillRect(bx, by, bw, bh);
+                c.fillStyle = 'rgba(255,255,255,0.38)';
+                c.fillRect(bx, by, bw, Math.max(3, bw * 0.14));
+                c.fillRect(bx, by, Math.max(3, bw * 0.14), bh);
+                c.fillStyle = 'rgba(0,0,0,0.32)';
+                c.fillRect(bx, by + bh - Math.max(3, bw * 0.14), bw, Math.max(3, bw * 0.14));
+                c.fillRect(bx + bw - Math.max(3, bw * 0.14), by, Math.max(3, bw * 0.14), bh);
+            } else if (style === 'candy') {
+                roundRectPath(c, bx, by, bw, bh, rad);
+                c.fillStyle = color;
+                c.fill();
+                c.fillStyle = 'rgba(255,255,255,0.45)';
+                c.beginPath();
+                c.ellipse(bx + bw * 0.34, by + bh * 0.28, bw * 0.2, bh * 0.1, -0.4, 0, Math.PI * 2);
+                c.fill();
+                c.strokeStyle = 'rgba(0,0,0,0.16)';
+                c.lineWidth = 1.5;
+                roundRectPath(c, bx, by, bw, bh, rad);
+                c.stroke();
+            } else if (style === 'metal') {
+                const grad = c.createLinearGradient(bx, by, bx + bw, by + bh);
+                grad.addColorStop(0, '#ffffff');
+                grad.addColorStop(0.28, color);
+                grad.addColorStop(0.8, color);
+                grad.addColorStop(1, '#090d16');
+                roundRectPath(c, bx, by, bw, bh, rad);
+                c.fillStyle = grad;
+                c.fill();
+                c.strokeStyle = 'rgba(255,255,255,0.3)';
+                c.lineWidth = 1;
+                c.stroke();
+            } else if (style === 'matte') {
+                roundRectPath(c, bx, by + 2, bw, bh, rad);
+                c.fillStyle = 'rgba(0,0,0,0.3)';
+                c.fill();
+                roundRectPath(c, bx, by, bw, bh - 2, rad);
+                c.fillStyle = color;
+                c.fill();
+            } else {
+                // Classic Glossy 3D Block Blast Bevel!
+                roundRectPath(c, bx, by, bw, bh, rad);
+                c.fillStyle = color;
+                c.fill();
+                // Top glossy highlight
+                roundRectPath(c, bx + 3, by + 3, bw - 6, bh * 0.38, rad * 0.6);
+                c.fillStyle = 'rgba(255, 255, 255, 0.34)';
+                c.fill();
+                // Inner bevel rim
+                roundRectPath(c, bx + 1.5, by + 1.5, bw - 3, bh - 3, rad * 0.85);
+                c.strokeStyle = 'rgba(0, 0, 0, 0.22)';
+                c.lineWidth = 2;
+                c.stroke();
+            }
+
+            c.restore();
+        }
+
+        let bgTime = 0;
+        function renderBackgroundPattern() {
+            bgTime += 0.008;
+            const t = currentTheme();
+            const w = bgCanvas.width, h = bgCanvas.height;
+            bgCtx.clearRect(0, 0, w, h);
+            bgCtx.strokeStyle = t.accent;
+            bgCtx.fillStyle = t.accent;
+
+            if (t.pattern === 'grid') {
+                bgCtx.globalAlpha = 0.14;
+                const step = 44;
+                const off = (bgTime * 18) % step;
+                for (let x = off; x < w; x += step) { bgCtx.beginPath(); bgCtx.moveTo(x, 0); bgCtx.lineTo(x, h); bgCtx.stroke(); }
+                for (let y = off; y < h; y += step) { bgCtx.beginPath(); bgCtx.moveTo(0, y); bgCtx.lineTo(w, y); bgCtx.stroke(); }
+            } else if (t.pattern === 'rings') {
+                bgCtx.globalAlpha = 0.16;
+                for (let i = 1; i <= 6; i++) {
+                    const r = ((i * 110 + bgTime * 35) % 680);
+                    bgCtx.beginPath(); bgCtx.arc(w / 2, h / 2, r, 0, Math.PI * 2); bgCtx.stroke();
+                }
+            } else if (t.pattern === 'waves') {
+                bgCtx.globalAlpha = 0.16;
+                for (let y = 60; y < h; y += 75) {
+                    bgCtx.beginPath();
+                    for (let x = 0; x <= w; x += 24) {
+                        const wy = y + Math.sin(x * 0.012 + bgTime * 2 + y) * 18;
+                        if (x === 0) bgCtx.moveTo(x, wy); else bgCtx.lineTo(x, wy);
+                    }
+                    bgCtx.stroke();
+                }
+            } else if (t.pattern === 'diagonal') {
+                bgCtx.globalAlpha = 0.14;
+                const off = (bgTime * 25) % 60;
+                for (let i = -h; i < w + h; i += 60) {
+                    bgCtx.beginPath(); bgCtx.moveTo(i + off, 0); bgCtx.lineTo(i - h + off, h); bgCtx.stroke();
+                }
+            } else {
+                // Stars or Dots
+                for (let i = 0; i < 42; i++) {
+                    const px = ((i * 197.3) % w);
+                    const py = (((i * 93.7) + bgTime * 22 * (1 + (i % 3) * 0.4)) % h);
+                    bgCtx.globalAlpha = 0.2 + Math.abs(Math.sin(bgTime * 2 + i)) * 0.35;
+                    bgCtx.beginPath();
+                    bgCtx.arc(px, py, t.pattern === 'stars' ? 2.2 : 3.2, 0, Math.PI * 2);
+                    bgCtx.fill();
+                }
+            }
+        }
+
+        function renderGameFrame() {
+            renderBackgroundPattern();
+
+            const theme = currentTheme();
+            ctx.clearRect(0, 0, LOGICAL_W, LOGICAL_H);
+            ctx.save();
+
+            if (screenShake > 0.4) {
+                ctx.translate((Math.random() - 0.5) * screenShake, (Math.random() - 0.5) * screenShake);
+                screenShake *= 0.84;
+            }
+
+            // 1. Board Frame & Shadow
+            roundRectPath(ctx, BOARD_X - 10, BOARD_Y - 10, BOARD_SIZE + 20, BOARD_SIZE + 20, 18);
+            ctx.fillStyle = theme.boardBg;
+            ctx.shadowColor = 'rgba(0,0,0,0.6)';
+            ctx.shadowBlur = 24;
+            ctx.fill();
+            ctx.shadowBlur = 0;
+            ctx.lineWidth = 2.5;
+            ctx.strokeStyle = theme.boardBorder;
+            ctx.stroke();
+
+            // 2. Empty 8×8 Cells & Placed Blocks
+            for (let r = 0; r < GRID; r++) {
+                for (let c = 0; c < GRID; c++) {
+                    const cx = BOARD_X + c * CELL;
+                    const cy = BOARD_Y + r * CELL;
+
+                    roundRectPath(ctx, cx + 3, cy + 3, CELL - 6, CELL - 6, 7);
+                    ctx.fillStyle = theme.cellBg;
+                    ctx.fill();
+
+                    const cell = board[r][c];
+                    if (cell) {
+                        if (cell.pop < 1) cell.pop = Math.min(1, cell.pop + 0.14);
+                        const s = CELL * (0.85 + 0.15 * cell.pop);
+                        const off = (CELL - s) / 2;
+                        drawStyledBlock(ctx, cx + off, cy + off, s, theme.blocks[cell.colorIdx % theme.blocks.length], theme.style, 1);
+                    }
+                }
+            }
+
+            // 3. Ghost Placement Preview + Line-Clear Highlight Glow!
+            if (drag && drag.snap) {
+                const { row, col } = drag.snap;
+                const { rowsToClear, colsToClear } = drag.preview;
+                const pColor = theme.blocks[drag.piece.colorIdx % theme.blocks.length];
+
+                // Highlight Rows & Cols that WILL clear!
+                if (rowsToClear.length > 0 || colsToClear.length > 0) {
+                    ctx.save();
+                    ctx.fillStyle = theme.accent;
+                    ctx.globalAlpha = 0.28 + Math.sin(performance.now() * 0.012) * 0.1;
+                    rowsToClear.forEach(r => roundRectPath(ctx, BOARD_X, BOARD_Y + r * CELL, BOARD_SIZE, CELL, 6) || ctx.fill());
+                    colsToClear.forEach(c => roundRectPath(ctx, BOARD_X + c * CELL, BOARD_Y, CELL, BOARD_SIZE, 6) || ctx.fill());
+                    ctx.restore();
+                }
+
+                // Draw semi-transparent ghost piece snapped to grid
+                const shape = drag.piece.shape;
+                for (let r = 0; r < shape.length; r++) {
+                    for (let c = 0; c < shape[0].length; c++) {
+                        if (shape[r][c]) {
+                            drawStyledBlock(ctx, BOARD_X + (col + c) * CELL, BOARD_Y + (row + r) * CELL, CELL, pColor, theme.style, 0.48);
+                        }
+                    }
+                }
+            }
+
+            // 4. Line-Clear Flash Beams
+            for (let i = clearFlashes.length - 1; i >= 0; i--) {
+                const cf = clearFlashes[i];
+                ctx.save();
+                ctx.globalAlpha = cf.alpha;
+                ctx.fillStyle = '#ffffff';
+                ctx.shadowColor = cf.color;
+                ctx.shadowBlur = 18;
+                roundRectPath(ctx, cf.x, cf.y, cf.w, cf.h, 8);
+                ctx.fill();
+                ctx.restore();
+                cf.alpha -= 0.06;
+                if (cf.alpha <= 0) clearFlashes.splice(i, 1);
+            }
+
+            // 5. Bottom 3-Piece Dock Tray
+            roundRectPath(ctx, 18, 434, LOGICAL_W - 36, 178, 18);
+            ctx.fillStyle = 'rgba(8, 12, 22, 0.55)';
+            ctx.fill();
+            ctx.lineWidth = 1.5;
+            ctx.strokeStyle = 'rgba(255, 255, 255, 0.12)';
+            ctx.stroke();
+
+            for (let i = 0; i < 3; i++) {
+                const piece = tray[i];
+                if (!piece || (drag && drag.slotIdx === i)) continue;
+                if (piece.scalePop < 1) piece.scalePop = Math.min(1, piece.scalePop + 0.1);
+
+                const rows = piece.shape.length;
+                const cols = piece.shape[0].length;
+                const miniCell = Math.min(27, 108 / Math.max(rows, cols)) * piece.scalePop;
+                const startX = TRAY_X[i] - (cols * miniCell) / 2;
+                const startY = TRAY_Y - (rows * miniCell) / 2;
+                const pColor = theme.blocks[piece.colorIdx % theme.blocks.length];
+                const fits = canFitAnywhere(piece.shape);
+
+                for (let r = 0; r < rows; r++) {
+                    for (let c = 0; c < cols; c++) {
+                        if (piece.shape[r][c]) {
+                            drawStyledBlock(ctx, startX + c * miniCell, startY + r * miniCell, miniCell, pColor, theme.style, fits ? 1 : 0.45);
+                        }
+                    }
+                }
+            }
+
+            // 6. Floating Dragged Piece (Full 1:1 Board Cell Size!)
+            if (drag) {
+                const shape = drag.piece.shape;
+                const rows = shape.length, cols = shape[0].length;
+                const pColor = theme.blocks[drag.piece.colorIdx % theme.blocks.length];
+                const fx = drag.x - (cols * CELL) / 2;
+                const fy = drag.y + drag.offsetY - (rows * CELL) / 2;
+
+                ctx.save();
+                ctx.shadowColor = 'rgba(0, 0, 0, 0.55)';
+                ctx.shadowBlur = 18;
+                ctx.shadowOffsetY = 10;
+                for (let r = 0; r < rows; r++) {
+                    for (let c = 0; c < cols; c++) {
+                        if (shape[r][c]) {
+                            drawStyledBlock(ctx, fx + c * CELL, fy + r * CELL, CELL, pColor, theme.style, 0.96);
+                        }
+                    }
+                }
+                ctx.restore();
+            }
+
+            // 7. Particles & Floating Combo Text
+            for (let i = particles.length - 1; i >= 0; i--) {
+                const p = particles[i];
+                p.x += p.vx; p.y += p.vy; p.vy += 0.18; p.life -= 0.025;
+                if (p.life <= 0) { particles.splice(i, 1); continue; }
+                ctx.save();
+                ctx.globalAlpha = p.life;
+                ctx.fillStyle = p.color;
+                ctx.fillRect(p.x - p.size / 2, p.y - p.size / 2, p.size, p.size);
+                ctx.restore();
+            }
+
+            for (let i = floatingTexts.length - 1; i >= 0; i--) {
+                const ft = floatingTexts[i];
+                ft.y += ft.vy; ft.life -= 0.018;
+                if (ft.life <= 0) { floatingTexts.splice(i, 1); continue; }
+                ctx.save();
+                ctx.globalAlpha = Math.min(1, ft.life * 1.4);
+                ctx.font = `800 ${ft.size}px "Space Grotesk", sans-serif`;
+                ctx.textAlign = 'center';
+                ctx.lineWidth = 4;
+                ctx.strokeStyle = 'rgba(0,0,0,0.85)';
+                ctx.strokeText(ft.text, ft.x, ft.y);
+                ctx.fillStyle = ft.color;
+                ctx.fillText(ft.text, ft.x, ft.y);
+                ctx.restore();
+            }
+
+            ctx.restore();
+            requestAnimationFrame(renderGameFrame);
+        }
+
+        // =========================================================================
+        // 8. 108-THEME GALLERY MODAL
+        // =========================================================================
+        function openThemeGallery() {
+            document.getElementById('gallery-modal').style.display = 'flex';
+            renderCategoryPills();
+            renderThemeGallery();
+        }
+        function closeModal(id) { document.getElementById(id).style.display = 'none'; }
+
+        function renderCategoryPills() {
+            const cats = ['ALL', 'Cyber', 'Nature', 'Ocean', 'Cosmic', 'Candy', 'Luxury', 'Retro', 'Dark', 'Art'];
+            document.getElementById('cat-pills').innerHTML = cats.map(c => `
+                <button class="cat-pill ${selectedGalleryCat === c ? 'active' : ''}" onclick="setGalleryCat('${c}')">${c}</button>
+            `).join('');
+        }
+        function setGalleryCat(cat) {
+            selectedGalleryCat = cat;
+            renderCategoryPills();
+            renderThemeGallery();
+        }
+
+        function renderThemeGallery() {
+            const q = (document.getElementById('theme-search').value || '').toLowerCase().trim();
+            const list = THEMES.filter(t => {
+                const matchCat = selectedGalleryCat === 'ALL' || t.cat === selectedGalleryCat;
+                const matchQ = !q || t.name.toLowerCase().includes(q) || t.cat.toLowerCase().includes(q) || t.style.toLowerCase().includes(q);
+                return matchCat && matchQ;
+            });
+
+            document.getElementById('theme-grid').innerHTML = list.map(t => `
+                <div class="t-card ${t.id - 1 === activeThemeIdx ? 'current' : ''}" onclick="pickThemeFromGallery(${t.id - 1})">
+                    <div class="t-swatches">
+                        ${t.blocks.map(c => `<span style="background:${c}"></span>`).join('')}
+                    </div>
+                    <div class="t-name">#${t.id} ${t.name}</div>
+                    <div class="t-meta">
+                        <span>${t.cat}</span>
+                        <span>${t.style.toUpperCase()}</span>
+                    </div>
+                </div>
+            `).join('');
+        }
+
+        function pickThemeFromGallery(idx) {
+            applyTheme(idx, 'EQUIPPED');
+            renderThemeGallery();
+        }
+
+        // Boot Game
+        document.addEventListener('DOMContentLoaded', () => {
+            document.getElementById('wallet-coins').innerText = getWallet().toLocaleString();
+            document.getElementById('best-ui').innerText = bestScore.toLocaleString();
+            applyTheme(0);
+            restartGame();
+            requestAnimationFrame(renderGameFrame);
+        });
+    </script>
+</body>
+</html>
