@@ -6,17 +6,17 @@
     <title>Block Blast 108 • Cyber Arcade</title>
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@500;600;700;800&family=JetBrains+Mono:wght@600;700;800&family=Space+Grotesk:wght@700;800&display=swap" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@600;700&family=Inter:wght@600;700;800&family=JetBrains+Mono:wght@600;700;800&display=swap" rel="stylesheet">
     <style>
         :root {
-            --bg1: #090d1a;
-            --bg2: #121c38;
+            --bg1: #1b2f6b;
+            --bg2: #0f1b3f;
             --accent: #38bdf8;
-            --accent2: #f43f5e;
-            --panel: rgba(12, 17, 30, 0.86);
-            --border: rgba(255, 255, 255, 0.14);
-            --text: #f8fafc;
-            --muted: #94a3b8;
+            --accent2: #facc15;
+            --panel: rgba(11, 20, 48, 0.82);
+            --border: rgba(255, 255, 255, 0.16);
+            --text: #ffffff;
+            --muted: #93b0e0;
             --gold: #facc15;
         }
 
@@ -30,7 +30,7 @@
         }
 
         body {
-            background: linear-gradient(155deg, var(--bg1) 0%, var(--bg2) 100%);
+            background: radial-gradient(circle at 50% 15%, var(--bg1) 0%, var(--bg2) 100%);
             color: var(--text);
             font-family: 'Inter', system-ui, sans-serif;
             width: 100vw;
@@ -43,7 +43,7 @@
             justify-content: space-between;
             padding: 10px 12px 12px 12px;
             touch-action: none;
-            transition: background 0.65s ease;
+            transition: background 0.6s ease;
         }
 
         #bg-pattern-canvas {
@@ -53,33 +53,33 @@
             height: 100vh;
             pointer-events: none;
             z-index: 0;
-            opacity: 0.42;
+            opacity: 0.45;
         }
 
-        .top-bar, .score-strip, .stage-wrap, .bottom-bar {
+        .top-bar, .score-header, .stage-wrap, .bottom-bar {
             position: relative;
             z-index: 2;
             width: 100%;
-            max-width: 520px;
+            max-width: 500px;
         }
 
-        /* Header Navigation */
+        /* Top Utility Bar */
         .top-bar {
             display: flex;
             justify-content: space-between;
             align-items: center;
-            gap: 8px;
-            margin-bottom: 6px;
+            gap: 6px;
+            margin-bottom: 4px;
         }
 
         .pill-btn {
             background: var(--panel);
-            border: 1px solid var(--border);
-            color: var(--text);
-            padding: 7px 11px;
+            border: 1.5px solid var(--border);
+            color: #fff;
+            padding: 6px 10px;
             border-radius: 10px;
             font-family: 'JetBrains Mono', monospace;
-            font-size: 0.72rem;
+            font-size: 0.7rem;
             font-weight: 700;
             text-decoration: none;
             cursor: pointer;
@@ -87,80 +87,78 @@
             align-items: center;
             gap: 5px;
             backdrop-filter: blur(10px);
-            transition: border-color 0.15s, transform 0.1s;
+            box-shadow: 0 4px 12px rgba(0, 0, 0, 0.28);
+            transition: transform 0.1s, border-color 0.15s;
         }
         .pill-btn:hover { border-color: var(--accent); }
-        .pill-btn:active { transform: scale(0.96); }
+        .pill-btn:active { transform: scale(0.95); }
+        .coin-pill { color: var(--gold); border-color: rgba(250, 204, 21, 0.4); }
 
-        .coin-pill {
-            color: var(--gold);
-            border-color: rgba(250, 204, 21, 0.35);
-        }
-
-        /* Score & Active Theme Strip */
-        .score-strip {
-            background: var(--panel);
-            border: 1px solid var(--border);
-            border-radius: 14px;
-            padding: 8px 14px;
+        /* Authentic Block Blast Score Header (Crown Best + Big Centered Score + Theme Pill) */
+        .score-header {
             display: grid;
             grid-template-columns: 1fr auto 1fr;
             align-items: center;
+            padding: 4px 6px 6px 6px;
             gap: 8px;
-            backdrop-filter: blur(10px);
-            margin-bottom: 8px;
-            box-shadow: 0 8px 24px rgba(0, 0, 0, 0.35);
         }
 
-        .stat-col {
+        .best-wrap {
             display: flex;
-            flex-direction: column;
-        }
-        .stat-col.right { align-items: flex-end; }
-        .stat-label {
-            font-family: 'JetBrains Mono', monospace;
-            font-size: 0.62rem;
-            color: var(--muted);
-            text-transform: uppercase;
-            letter-spacing: 0.8px;
-        }
-        .stat-val {
-            font-family: 'Space Grotesk', sans-serif;
-            font-size: 1.5rem;
-            font-weight: 800;
-            line-height: 1.1;
-            color: #fff;
-        }
-        .stat-val.best {
-            font-size: 1.15rem;
+            align-items: center;
+            gap: 6px;
+            font-family: 'Fredoka', sans-serif;
+            font-size: 1.25rem;
+            font-weight: 700;
             color: var(--gold);
+            text-shadow: 0 3px 0 rgba(0, 0, 0, 0.45);
+        }
+        .crown-svg {
+            width: 28px;
+            height: 24px;
+            filter: drop-shadow(0 3px 2px rgba(0, 0, 0, 0.45));
         }
 
-        .theme-center-badge {
+        .center-score-wrap {
             display: flex;
             flex-direction: column;
             align-items: center;
-            text-align: center;
-            cursor: pointer;
-            padding: 4px 10px;
-            border-radius: 10px;
-            background: rgba(255, 255, 255, 0.05);
-            border: 1px solid var(--border);
-            transition: border-color 0.2s;
         }
-        .theme-center-badge:hover { border-color: var(--accent); }
+        #score-ui {
+            font-family: 'Fredoka', sans-serif;
+            font-size: 2.6rem;
+            font-weight: 700;
+            line-height: 0.95;
+            color: #ffffff;
+            text-shadow: 0 4px 0 rgba(0, 0, 0, 0.4), 0 0 18px rgba(56, 189, 248, 0.35);
+            transition: transform 0.12s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+        }
+        #score-ui.pop { transform: scale(1.18); }
+
+        .theme-chip-wrap {
+            display: flex;
+            flex-direction: column;
+            align-items: flex-end;
+            cursor: pointer;
+        }
         #active-theme-name {
-            font-family: 'Space Grotesk', sans-serif;
-            font-size: 0.8rem;
-            font-weight: 800;
-            color: var(--accent);
+            font-family: 'Fredoka', sans-serif;
+            font-size: 0.78rem;
+            font-weight: 700;
+            color: #fff;
+            background: var(--panel);
+            border: 1.5px solid var(--accent);
+            padding: 3px 9px;
+            border-radius: 12px;
             white-space: nowrap;
+            box-shadow: 0 3px 10px rgba(0, 0, 0, 0.3);
         }
         #next-shift-label {
             font-family: 'JetBrains Mono', monospace;
-            font-size: 0.58rem;
+            font-size: 0.56rem;
             color: var(--muted);
-            margin-top: 2px;
+            margin-top: 3px;
+            padding-right: 3px;
         }
 
         /* Main Canvas Stage */
@@ -176,32 +174,32 @@
         #game-canvas {
             max-width: 100%;
             max-height: 100%;
-            aspect-ratio: 440 / 630;
+            aspect-ratio: 440 / 620;
             display: block;
             touch-action: none;
             cursor: grab;
         }
         #game-canvas:active { cursor: grabbing; }
 
-        /* Theme Shift Notification Banner */
+        /* Theme Shift Toast */
         #theme-toast {
             position: absolute;
-            top: 8px;
+            top: 6px;
             left: 50%;
-            transform: translateX(-50%) translateY(-18px) scale(0.92);
-            background: rgba(8, 12, 22, 0.94);
-            border: 1.5px solid var(--accent);
-            border-radius: 20px;
+            transform: translateX(-50%) translateY(-18px) scale(0.9);
+            background: rgba(9, 15, 34, 0.95);
+            border: 2px solid var(--accent);
+            border-radius: 22px;
             padding: 6px 16px;
-            font-family: 'JetBrains Mono', monospace;
-            font-size: 0.72rem;
-            font-weight: 800;
+            font-family: 'Fredoka', sans-serif;
+            font-size: 0.82rem;
+            font-weight: 700;
             color: #fff;
             pointer-events: none;
             opacity: 0;
             transition: all 0.28s cubic-bezier(0.22, 1, 0.36, 1);
             white-space: nowrap;
-            box-shadow: 0 10px 28px rgba(0, 0, 0, 0.55);
+            box-shadow: 0 10px 26px rgba(0, 0, 0, 0.6);
             z-index: 10;
         }
         #theme-toast.show {
@@ -209,20 +207,27 @@
             transform: translateX(-50%) translateY(0) scale(1);
         }
 
-        /* Bottom Controls Bar */
+        /* Bottom Bar */
         .bottom-bar {
             display: flex;
             justify-content: space-between;
             align-items: center;
             gap: 8px;
-            margin-top: 6px;
+            margin-top: 4px;
+        }
+        #streak-pill {
+            font-family: 'Fredoka', sans-serif;
+            font-size: 0.78rem;
+            font-weight: 700;
+            color: var(--gold);
+            text-shadow: 0 2px 4px rgba(0, 0, 0, 0.5);
         }
 
         /* Modals */
         .modal {
             position: fixed;
             inset: 0;
-            background: rgba(4, 7, 14, 0.86);
+            background: rgba(5, 9, 22, 0.86);
             backdrop-filter: blur(8px);
             display: none;
             align-items: center;
@@ -231,27 +236,27 @@
             z-index: 50;
         }
         .modal-card {
-            background: #0d1322;
-            border: 1.5px solid var(--accent);
-            border-radius: 16px;
+            background: #101b38;
+            border: 2px solid var(--accent);
+            border-radius: 18px;
             padding: 20px;
             width: min(640px, 96vw);
             max-height: 86vh;
             display: flex;
             flex-direction: column;
-            box-shadow: 0 24px 60px rgba(0, 0, 0, 0.75);
+            box-shadow: 0 24px 60px rgba(0, 0, 0, 0.8);
         }
         .modal-head {
             display: flex;
             justify-content: space-between;
             align-items: center;
             padding-bottom: 12px;
-            border-bottom: 1px solid rgba(255, 255, 255, 0.1);
+            border-bottom: 1px solid rgba(255, 255, 255, 0.12);
             margin-bottom: 12px;
         }
         .modal-head h2 {
-            font-family: 'Space Grotesk', sans-serif;
-            font-size: 1.25rem;
+            font-family: 'Fredoka', sans-serif;
+            font-size: 1.35rem;
         }
 
         .gallery-controls {
@@ -263,9 +268,9 @@
         .gallery-search {
             flex: 1;
             min-width: 160px;
-            background: #070a12;
-            border: 1px solid #263148;
-            border-radius: 8px;
+            background: #081024;
+            border: 1.5px solid #263a66;
+            border-radius: 10px;
             padding: 8px 12px;
             color: #fff;
             font-family: 'Inter', sans-serif;
@@ -284,11 +289,11 @@
             margin-bottom: 10px;
         }
         .cat-pill {
-            background: #141c2f;
-            border: 1px solid #263148;
-            color: #94a3b8;
-            padding: 5px 10px;
-            border-radius: 6px;
+            background: #17254a;
+            border: 1px solid #2c4278;
+            color: #a6bee8;
+            padding: 5px 11px;
+            border-radius: 8px;
             font-family: 'JetBrains Mono', monospace;
             font-size: 0.66rem;
             font-weight: 700;
@@ -297,7 +302,7 @@
         }
         .cat-pill.active {
             background: var(--accent);
-            color: #04070f;
+            color: #050a18;
             border-color: var(--accent);
         }
 
@@ -310,8 +315,8 @@
             flex: 1;
         }
         .t-card {
-            background: #080c16;
-            border: 1.5px solid #1e293b;
+            background: #0a1228;
+            border: 1.5px solid #22345e;
             border-radius: 10px;
             padding: 9px;
             cursor: pointer;
@@ -320,50 +325,57 @@
             flex-direction: column;
             gap: 6px;
         }
-        .t-card:hover { transform: translateY(-2px); border-color: #64748b; }
-        .t-card.current { border-color: var(--accent); box-shadow: 0 0 14px rgba(56, 189, 248, 0.3); }
+        .t-card:hover { transform: translateY(-2px); border-color: #6085cf; }
+        .t-card.current { border-color: var(--gold); box-shadow: 0 0 14px rgba(250, 204, 21, 0.35); }
 
         .t-swatches {
             display: flex;
             height: 16px;
-            border-radius: 4px;
+            border-radius: 5px;
             overflow: hidden;
         }
         .t-swatches span { flex: 1; }
         .t-name {
-            font-family: 'Space Grotesk', sans-serif;
-            font-size: 0.78rem;
-            font-weight: 700;
-            color: #f8fafc;
+            font-family: 'Fredoka', sans-serif;
+            font-size: 0.82rem;
+            font-weight: 600;
+            color: #fff;
         }
         .t-meta {
             font-family: 'JetBrains Mono', monospace;
             font-size: 0.58rem;
-            color: #94a3b8;
+            color: #8ba5d6;
             display: flex;
             justify-content: space-between;
         }
 
-        .btn-primary {
-            background: var(--accent);
-            color: #030712;
-            border: none;
-            border-radius: 10px;
-            padding: 12px 18px;
-            font-family: 'Space Grotesk', sans-serif;
-            font-weight: 800;
-            font-size: 0.95rem;
+        /* Game Over Block Blast Style Button */
+        .bb-green-btn {
+            background: linear-gradient(180deg, #4ade80 0%, #16a34a 100%);
+            color: #fff;
+            border: 2px solid #86efac;
+            border-radius: 14px;
+            padding: 13px 22px;
+            font-family: 'Fredoka', sans-serif;
+            font-size: 1.15rem;
+            font-weight: 700;
+            letter-spacing: 0.5px;
             cursor: pointer;
-            transition: filter 0.15s;
+            box-shadow: 0 5px 0 #14532d, 0 8px 20px rgba(22, 163, 74, 0.45);
+            text-shadow: 0 2px 2px rgba(0, 0, 0, 0.35);
+            transition: transform 0.1s;
         }
-        .btn-primary:hover { filter: brightness(1.1); }
+        .bb-green-btn:active {
+            transform: translateY(3px);
+            box-shadow: 0 2px 0 #14532d;
+        }
     </style>
 </head>
 <body>
 
     <canvas id="bg-pattern-canvas"></canvas>
 
-    <!-- Top Navigation Bar -->
+    <!-- Top Utility Nav -->
     <div class="top-bar">
         <a href="index.html" class="pill-btn">← Hub</a>
         <div style="display:flex; gap:6px; align-items:center;">
@@ -373,54 +385,57 @@
         </div>
     </div>
 
-    <!-- Score & Active Theme Header -->
-    <div class="score-strip">
-        <div class="stat-col">
-            <span class="stat-label">SCORE</span>
-            <span class="stat-val" id="score-ui">0</span>
+    <!-- Authentic Block Blast Score Header -->
+    <div class="score-header">
+        <div class="best-wrap" title="Personal Best Score">
+            <svg class="crown-svg" viewBox="0 0 36 28" fill="none">
+                <path d="M3 22L1 8L10 14L18 3L26 14L35 8L33 22H3Z" fill="#facc15" stroke="#b45309" stroke-width="2" stroke-linejoin="round"/>
+                <rect x="3" y="22" width="30" height="4" rx="2" fill="#eab308" stroke="#b45309" stroke-width="1.5"/>
+                <circle cx="18" cy="3" r="2.2" fill="#fef08a"/>
+                <circle cx="1.5" cy="8" r="2" fill="#fef08a"/>
+                <circle cx="34.5" cy="8" r="2" fill="#fef08a"/>
+            </svg>
+            <span id="best-ui">0</span>
         </div>
 
-        <div class="theme-center-badge" onclick="shiftRandomTheme('MANUAL SHUFFLE')" title="Tap to shuffle to a new theme!">
-            <span id="active-theme-name">#1 CYBER NEON</span>
-            <span id="next-shift-label">NEXT SHIFT AT 500</span>
+        <div class="center-score-wrap">
+            <div id="score-ui">0</div>
         </div>
 
-        <div class="stat-col right">
-            <span class="stat-label">👑 BEST</span>
-            <span class="stat-val best" id="best-ui">0</span>
+        <div class="theme-chip-wrap" onclick="shiftRandomTheme('SHUFFLED')" title="Tap to shuffle theme">
+            <span id="active-theme-name">#1 CLASSIC</span>
+            <span id="next-shift-label">SHIFT AT 500</span>
         </div>
     </div>
 
-    <!-- Main 60FPS Canvas Playfield -->
+    <!-- Main 60FPS Block Blast Playfield -->
     <div class="stage-wrap">
         <div id="theme-toast">🎨 THEME SHIFT: SAKURA DAWN (#13/108)</div>
         <canvas id="game-canvas"></canvas>
     </div>
 
-    <!-- Bottom Quick Controls -->
+    <!-- Bottom Controls -->
     <div class="bottom-bar">
-        <button class="pill-btn" onclick="shiftRandomTheme('SHUFFLED')">🎲 Shuffle Theme</button>
-        <div style="font-family:'JetBrains Mono',monospace; font-size:0.64rem; color:var(--muted);" id="combo-status-ui">
-            DRAG PIECES TO 8×8 GRID
-        </div>
+        <button class="pill-btn" onclick="shiftRandomTheme('SHUFFLED')">🎲 Shuffle</button>
+        <div id="streak-pill">✨ SMART COMBO ENGINE ACTIVE</div>
         <button class="pill-btn" onclick="restartGame()">🔄 Restart</button>
     </div>
 
-    <!-- 108-Theme Gallery Modal -->
+    <!-- 108-Theme Vault Modal -->
     <div id="gallery-modal" class="modal">
         <div class="modal-card">
             <div class="modal-head">
                 <div>
                     <h2>🎨 108 Theme Vault</h2>
-                    <div style="font-family:'JetBrains Mono',monospace; font-size:0.68rem; color:var(--muted);">
-                        All 108 themes auto-rotate every 500 pts or randomly — tap any theme to preview & equip!
+                    <div style="font-family:'JetBrains Mono',monospace; font-size:0.66rem; color:var(--muted);">
+                        Shifts automatically every 500 points + random combo triggers!
                     </div>
                 </div>
                 <button class="pill-btn" onclick="closeModal('gallery-modal')">✕</button>
             </div>
 
             <div class="gallery-controls">
-                <input type="text" id="theme-search" class="gallery-search" placeholder="Search 108 themes (e.g. Sakura, Synthwave, Gold, Matrix)..." oninput="renderThemeGallery()">
+                <input type="text" id="theme-search" class="gallery-search" placeholder="Search 108 themes (Classic, Sakura, Gold, Matrix...)" oninput="renderThemeGallery()">
                 <button class="pill-btn" onclick="shiftRandomTheme('RANDOM PICK'); renderThemeGallery();">🎲 Surprise Me</button>
             </div>
 
@@ -431,28 +446,28 @@
 
     <!-- Game Over Summary Modal -->
     <div id="gameover-modal" class="modal">
-        <div class="modal-card" style="max-width:400px; text-align:center;">
-            <div style="font-family:'JetBrains Mono',monospace; font-size:0.75rem; color:var(--accent2); letter-spacing:1.5px;">NO SPACE LEFT</div>
-            <h2 style="font-family:'Space Grotesk',sans-serif; font-size:2rem; margin:6px 0 12px 0;">GAME OVER</h2>
+        <div class="modal-card" style="max-width:390px; text-align:center;">
+            <div style="font-family:'JetBrains Mono',monospace; font-size:0.74rem; color:#fb7185; letter-spacing:1.5px;">NO MOVES LEFT</div>
+            <h2 style="font-family:'Fredoka',sans-serif; font-size:2.2rem; margin:4px 0 12px 0; color:#fff;">GAME OVER</h2>
 
             <div style="display:grid; grid-template-columns:1fr 1fr; gap:10px; margin-bottom:14px;">
-                <div style="background:#070b14; border:1px solid #1e293b; border-radius:10px; padding:12px;">
-                    <div class="stat-label">FINAL SCORE</div>
-                    <div class="stat-val" id="go-score">0</div>
+                <div style="background:#081024; border:1.5px solid #243966; border-radius:12px; padding:12px;">
+                    <div style="font-size:0.64rem; color:var(--muted); font-family:'JetBrains Mono',monospace;">SCORE</div>
+                    <div style="font-family:'Fredoka',sans-serif; font-size:1.7rem; color:#fff;" id="go-score">0</div>
                 </div>
-                <div style="background:#070b14; border:1px solid #1e293b; border-radius:10px; padding:12px;">
-                    <div class="stat-label">BEST SCORE</div>
-                    <div class="stat-val best" id="go-best">0</div>
+                <div style="background:#081024; border:1.5px solid #243966; border-radius:12px; padding:12px;">
+                    <div style="font-size:0.64rem; color:var(--muted); font-family:'JetBrains Mono',monospace;">👑 BEST</div>
+                    <div style="font-family:'Fredoka',sans-serif; font-size:1.7rem; color:var(--gold);" id="go-best">0</div>
                 </div>
             </div>
 
-            <div style="background:rgba(16, 185, 129, 0.1); border:1px solid rgba(16, 185, 129, 0.35); border-radius:10px; padding:12px; font-family:'JetBrains Mono',monospace; font-size:0.84rem; color:#34d399; margin-bottom:16px;">
+            <div style="background:rgba(34, 197, 94, 0.12); border:1.5px solid rgba(34, 197, 94, 0.4); border-radius:12px; padding:11px; font-family:'JetBrains Mono',monospace; font-size:0.82rem; color:#4ade80; margin-bottom:16px;">
                 <div>🪙 <strong id="go-coins">+0 Coins</strong> Banked to Hub Wallet</div>
-                <div style="font-size:0.7rem; color:var(--muted); margin-top:4px;" id="go-themes-seen">Themes Experienced: 1 / 108</div>
+                <div style="font-size:0.68rem; color:var(--muted); margin-top:4px;" id="go-themes-seen">Themes Experienced: 1 / 108</div>
             </div>
 
             <div style="display:flex; gap:10px;">
-                <button class="btn-primary" style="flex:1;" onclick="restartGame()">▶ PLAY AGAIN</button>
+                <button class="bb-green-btn" style="flex:1;" onclick="restartGame()">▶ PLAY AGAIN</button>
                 <a href="index.html" class="pill-btn" style="padding:12px 16px;">HUB</a>
             </div>
         </div>
@@ -460,8 +475,27 @@
 
     <script>
         // =========================================================================
-        // 1. 108 CURATED DISTINCT THEMES (9 COLLECTIONS × 12 THEMES = 108 THEMES!)
+        // 1. COLOR SHADING UTILITIES FOR AUTHENTIC 4-TRAPEZOID 3D BEVEL BLOCKS
         // =========================================================================
+        function hexToRgb(hex) {
+            const h = hex.replace('#', '');
+            return {
+                r: parseInt(h.substring(0, 2), 16),
+                g: parseInt(h.substring(2, 4), 16),
+                b: parseInt(h.substring(4, 6), 16)
+            };
+        }
+
+        function shadeHex(hex, percent) {
+            const { r, g, b } = hexToRgb(hex);
+            const t = percent < 0 ? 0 : 255;
+            const p = Math.abs(percent) / 100;
+            const nr = Math.round((t - r) * p) + r;
+            const ng = Math.round((t - g) * p) + g;
+            const nb = Math.round((t - b) * p) + b;
+            return `rgb(${nr},${ng},${nb})`;
+        }
+
         function hslToHex(h, s, l) {
             h = ((h % 360) + 360) % 360;
             s /= 100; l /= 100;
@@ -472,10 +506,15 @@
             return `#${toHex(f(0))}${toHex(f(8))}${toHex(f(4))}`;
         }
 
-        function buildTheme(id, name, cat, baseHue, hueStep, sat, light, bgHue, bgSat, bgL, style, pattern) {
-            const blocks = [];
-            for (let i = 0; i < 6; i++) {
-                blocks.push(hslToHex(baseHue + i * hueStep, sat, light + ((i % 2) * 4 - 2)));
+        // =========================================================================
+        // 2. 108 CURATED THEMES (THEME #1 IS AUTHENTIC BLOCK BLAST CLASSIC!)
+        // =========================================================================
+        function buildTheme(id, name, cat, baseHue, hueStep, sat, light, bgHue, bgSat, bgL, style, pattern, customBlocks = null, customBg = null) {
+            const blocks = customBlocks || [];
+            if (!customBlocks) {
+                for (let i = 0; i < 6; i++) {
+                    blocks.push(hslToHex(baseHue + i * hueStep, sat, light + ((i % 2) * 3 - 1)));
+                }
             }
             return {
                 id,
@@ -483,149 +522,166 @@
                 cat,
                 style,
                 pattern,
-                bg1: hslToHex(bgHue, bgSat, bgL),
-                bg2: hslToHex(bgHue + 18, Math.min(90, bgSat + 10), bgL + 6),
-                boardBg: hslToHex(bgHue, Math.max(12, bgSat - 5), Math.max(4, bgL - 3)),
-                cellBg: hslToHex(bgHue + 6, Math.max(10, bgSat - 8), bgL + 4),
-                boardBorder: blocks[0],
+                bg1: customBg ? customBg.bg1 : hslToHex(bgHue, bgSat, bgL + 8),
+                bg2: customBg ? customBg.bg2 : hslToHex(bgHue + 10, Math.min(90, bgSat + 10), bgL),
+                boardBg: customBg ? customBg.boardBg : hslToHex(bgHue, Math.max(20, bgSat), Math.max(6, bgL - 4)),
+                cellBg: customBg ? customBg.cellBg : hslToHex(bgHue + 4, Math.max(18, bgSat - 4), bgL + 3),
+                cellBorder: customBg ? customBg.cellBorder : hslToHex(bgHue, Math.max(15, bgSat), Math.max(4, bgL - 7)),
+                boardBorder: customBg ? customBg.boardBorder : blocks[0],
                 accent: blocks[0],
                 accent2: blocks[2],
                 blocks
             };
         }
 
+        const BLOCK_BLAST_CLASSIC = buildTheme(
+            1, 'Block Blast Classic', 'Classic', 0, 0, 0, 0, 0, 0, 0,
+            'bevel', 'confetti',
+            ['#ff8800', '#1868ff', '#ef2d2d', '#22c52e', '#9b2cf5', '#ffd000'],
+            {
+                bg1: '#2d4796',
+                bg2: '#13214e',
+                boardBg: '#0c1636',
+                cellBg: '#13224e',
+                cellBorder: '#09112b',
+                boardBorder: '#3b63c9'
+            }
+        );
+
         const RAW_THEME_SPECS = [
-            // 1. CYBER & NEON (1-12)
-            ['Cyber Neon', 'Cyber', 195, 36, 95, 58, 222, 48, 8, 'neon', 'grid'],
-            ['Synthwave 84', 'Cyber', 315, 28, 95, 60, 268, 55, 9, 'neon', 'diagonal'],
-            ['Matrix Rain', 'Cyber', 138, 14, 88, 50, 145, 50, 6, 'pixel', 'dots'],
-            ['Tokyo Midnight', 'Cyber', 345, 32, 92, 60, 235, 45, 9, 'glossy', 'stars'],
-            ['Laser Grid', 'Cyber', 180, 42, 96, 56, 200, 52, 7, 'neon', 'grid'],
-            ['Hyper Violet', 'Cyber', 272, 24, 90, 62, 265, 52, 10, 'crystal', 'rings'],
-            ['Glitch Core', 'Cyber', 338, 55, 96, 58, 280, 42, 7, 'pixel', 'diagonal'],
-            ['Electric Lime', 'Cyber', 92, 26, 92, 54, 110, 45, 7, 'neon', 'grid'],
-            ['Plasma Pulse', 'Cyber', 295, 35, 94, 60, 255, 50, 8, 'glass', 'rings'],
-            ['Arcade 1988', 'Cyber', 205, 48, 95, 56, 230, 55, 8, 'pixel', 'dots'],
-            ['Vapor Chill', 'Cyber', 175, 28, 84, 68, 252, 42, 14, 'candy', 'waves'],
-            ['Circuit Overclock', 'Cyber', 45, 30, 95, 56, 215, 40, 8, 'metal', 'grid'],
+            // 1. CLASSIC & CYBER (2-12)
+            ['Cyber Neon', 'Cyber', 195, 36, 95, 55, 222, 52, 11, 'neon', 'grid'],
+            ['Synthwave 84', 'Cyber', 315, 28, 95, 58, 268, 56, 12, 'bevel', 'diagonal'],
+            ['Matrix Rain', 'Cyber', 138, 14, 88, 48, 145, 54, 8, 'pixel', 'dots'],
+            ['Tokyo Midnight', 'Cyber', 345, 32, 92, 56, 235, 50, 12, 'bevel', 'confetti'],
+            ['Laser Grid', 'Cyber', 180, 42, 96, 54, 200, 55, 10, 'neon', 'grid'],
+            ['Hyper Violet', 'Cyber', 272, 24, 90, 58, 265, 54, 13, 'crystal', 'rings'],
+            ['Glitch Core', 'Cyber', 338, 55, 96, 56, 280, 45, 10, 'pixel', 'diagonal'],
+            ['Electric Lime', 'Cyber', 92, 26, 92, 52, 110, 48, 9, 'bevel', 'grid'],
+            ['Plasma Pulse', 'Cyber', 295, 35, 94, 58, 255, 54, 11, 'glass', 'rings'],
+            ['Arcade 1988', 'Cyber', 205, 48, 95, 54, 230, 58, 11, 'pixel', 'confetti'],
+            ['Vapor Chill', 'Cyber', 175, 28, 84, 64, 252, 46, 16, 'candy', 'waves'],
 
             // 2. NATURE & EARTH (13-24)
-            ['Sakura Dawn', 'Nature', 336, 16, 82, 72, 330, 35, 13, 'candy', 'dots'],
-            ['Emerald Forest', 'Nature', 135, 18, 72, 48, 142, 42, 8, 'glossy', 'waves'],
-            ['Autumn Maple', 'Nature', 18, 15, 86, 54, 15, 45, 9, 'matte', 'diagonal'],
-            ['Bamboo Mist', 'Nature', 112, 16, 60, 56, 128, 30, 10, 'glass', 'waves'],
-            ['Desert Mirage', 'Nature', 34, 14, 80, 58, 28, 45, 11, 'matte', 'waves'],
-            ['Canyon Sunset', 'Nature', 8, 20, 85, 56, 10, 48, 10, 'glossy', 'diagonal'],
-            ['Lavender Field', 'Nature', 262, 16, 70, 68, 258, 38, 13, 'candy', 'dots'],
-            ['Tropical Palm', 'Nature', 152, 24, 82, 52, 168, 48, 9, 'glossy', 'waves'],
-            ['Mossy Hollow', 'Nature', 95, 18, 55, 46, 110, 32, 8, 'matte', 'dots'],
-            ['Sunflower Noon', 'Nature', 44, 14, 92, 56, 40, 46, 10, 'glossy', 'rings'],
-            ['Terracotta Clay', 'Nature', 14, 12, 65, 54, 16, 36, 10, 'matte', 'grid'],
-            ['Rainforest Canopy', 'Nature', 124, 22, 78, 46, 150, 48, 7, 'crystal', 'diagonal'],
+            ['Sakura Dawn', 'Nature', 336, 16, 82, 68, 330, 40, 15, 'bevel', 'confetti'],
+            ['Emerald Forest', 'Nature', 135, 18, 76, 46, 142, 46, 10, 'bevel', 'waves'],
+            ['Autumn Maple', 'Nature', 18, 15, 88, 52, 15, 48, 11, 'bevel', 'diagonal'],
+            ['Bamboo Mist', 'Nature', 112, 16, 62, 54, 128, 35, 12, 'glass', 'waves'],
+            ['Desert Mirage', 'Nature', 34, 14, 82, 56, 28, 48, 13, 'bevel', 'waves'],
+            ['Canyon Sunset', 'Nature', 8, 20, 88, 54, 10, 52, 12, 'bevel', 'diagonal'],
+            ['Lavender Field', 'Nature', 262, 16, 72, 65, 258, 42, 15, 'candy', 'dots'],
+            ['Tropical Palm', 'Nature', 152, 24, 84, 50, 168, 52, 11, 'bevel', 'waves'],
+            ['Mossy Hollow', 'Nature', 95, 18, 58, 45, 110, 36, 10, 'matte', 'dots'],
+            ['Sunflower Noon', 'Nature', 44, 14, 94, 54, 40, 50, 12, 'bevel', 'rings'],
+            ['Terracotta Clay', 'Nature', 14, 12, 68, 52, 16, 40, 12, 'matte', 'grid'],
+            ['Rainforest Canopy', 'Nature', 124, 22, 80, 45, 150, 52, 9, 'crystal', 'diagonal'],
 
             // 3. OCEAN & ICE (25-36)
-            ['Arctic Frost', 'Ocean', 198, 12, 88, 70, 208, 48, 10, 'crystal', 'stars'],
-            ['Deep Abyss', 'Ocean', 210, 18, 82, 50, 224, 58, 6, 'glass', 'waves'],
-            ['Coral Reef', 'Ocean', 352, 30, 88, 62, 198, 55, 10, 'candy', 'waves'],
-            ['Glacial Mint', 'Ocean', 164, 14, 78, 62, 182, 44, 10, 'crystal', 'dots'],
-            ['Tidal Wave', 'Ocean', 202, 16, 90, 56, 212, 55, 9, 'glossy', 'waves'],
-            ['Biolume Cove', 'Ocean', 178, 22, 96, 56, 215, 62, 6, 'neon', 'rings'],
-            ['Frozen Aurora', 'Ocean', 155, 28, 86, 58, 225, 52, 8, 'glass', 'stars'],
-            ['Pacific Teal', 'Ocean', 184, 16, 74, 52, 194, 48, 9, 'matte', 'waves'],
-            ['Midnight Tide', 'Ocean', 222, 20, 76, 56, 232, 54, 7, 'glossy', 'rings'],
-            ['Iceberg Crystal', 'Ocean', 192, 10, 75, 76, 206, 40, 12, 'crystal', 'diagonal'],
-            ['Lagoon Breeze', 'Ocean', 168, 20, 84, 58, 188, 48, 10, 'glass', 'waves'],
-            ['Stormy Sea', 'Ocean', 208, 14, 45, 54, 215, 32, 9, 'metal', 'diagonal'],
+            ['Arctic Frost', 'Ocean', 198, 12, 88, 66, 208, 52, 13, 'crystal', 'confetti'],
+            ['Deep Abyss', 'Ocean', 210, 18, 84, 50, 224, 62, 9, 'bevel', 'waves'],
+            ['Coral Reef', 'Ocean', 352, 30, 88, 60, 198, 58, 13, 'bevel', 'waves'],
+            ['Glacial Mint', 'Ocean', 164, 14, 78, 60, 182, 48, 12, 'crystal', 'dots'],
+            ['Tidal Wave', 'Ocean', 202, 16, 90, 54, 212, 58, 11, 'bevel', 'waves'],
+            ['Biolume Cove', 'Ocean', 178, 22, 96, 54, 215, 65, 9, 'neon', 'rings'],
+            ['Frozen Aurora', 'Ocean', 155, 28, 86, 56, 225, 56, 11, 'glass', 'confetti'],
+            ['Pacific Teal', 'Ocean', 184, 16, 76, 50, 194, 52, 11, 'bevel', 'waves'],
+            ['Midnight Tide', 'Ocean', 222, 20, 78, 54, 232, 58, 10, 'bevel', 'rings'],
+            ['Iceberg Crystal', 'Ocean', 192, 10, 76, 72, 206, 44, 14, 'crystal', 'diagonal'],
+            ['Lagoon Breeze', 'Ocean', 168, 20, 84, 56, 188, 52, 12, 'glass', 'waves'],
+            ['Stormy Sea', 'Ocean', 208, 14, 48, 52, 215, 36, 11, 'metal', 'diagonal'],
 
             // 4. FIRE & COSMIC (37-48)
-            ['Volcanic Magma', 'Cosmic', 14, 14, 95, 54, 8, 55, 8, 'glossy', 'rings'],
-            ['Solar Flare', 'Cosmic', 36, 14, 98, 58, 22, 58, 9, 'neon', 'rings'],
-            ['Nebula Dust', 'Cosmic', 284, 28, 88, 62, 260, 50, 8, 'crystal', 'stars'],
-            ['Supernova', 'Cosmic', 355, 24, 96, 60, 248, 52, 8, 'neon', 'stars'],
-            ['Blood Moon', 'Cosmic', 354, 10, 88, 50, 355, 52, 7, 'matte', 'rings'],
-            ['Event Horizon', 'Cosmic', 26, 40, 92, 54, 240, 35, 5, 'glass', 'rings'],
-            ['Stardust Gold', 'Cosmic', 46, 18, 90, 62, 235, 42, 8, 'crystal', 'stars'],
-            ['Martian Dust', 'Cosmic', 12, 12, 76, 52, 14, 48, 9, 'matte', 'dots'],
-            ['Meteor Shower', 'Cosmic', 200, 32, 90, 62, 230, 52, 7, 'neon', 'diagonal'],
-            ['Phoenix Ember', 'Cosmic', 22, 16, 94, 56, 12, 54, 8, 'crystal', 'waves'],
-            ['Comet Tail', 'Cosmic', 188, 24, 92, 64, 226, 56, 8, 'glass', 'stars'],
-            ['Eclipse Shadow', 'Cosmic', 38, 14, 85, 56, 240, 22, 5, 'metal', 'rings'],
+            ['Volcanic Magma', 'Cosmic', 14, 14, 95, 52, 8, 58, 10, 'bevel', 'rings'],
+            ['Solar Flare', 'Cosmic', 36, 14, 98, 56, 22, 60, 11, 'bevel', 'rings'],
+            ['Nebula Dust', 'Cosmic', 284, 28, 88, 60, 260, 54, 11, 'crystal', 'confetti'],
+            ['Supernova', 'Cosmic', 355, 24, 96, 58, 248, 56, 11, 'neon', 'confetti'],
+            ['Blood Moon', 'Cosmic', 354, 10, 88, 48, 355, 56, 9, 'bevel', 'rings'],
+            ['Event Horizon', 'Cosmic', 26, 40, 92, 52, 240, 38, 8, 'glass', 'rings'],
+            ['Stardust Gold', 'Cosmic', 46, 18, 90, 58, 235, 46, 11, 'crystal', 'confetti'],
+            ['Martian Dust', 'Cosmic', 12, 12, 78, 50, 14, 52, 11, 'bevel', 'dots'],
+            ['Meteor Shower', 'Cosmic', 200, 32, 90, 60, 230, 56, 10, 'neon', 'diagonal'],
+            ['Phoenix Ember', 'Cosmic', 22, 16, 94, 54, 12, 58, 10, 'bevel', 'waves'],
+            ['Comet Tail', 'Cosmic', 188, 24, 92, 60, 226, 58, 10, 'glass', 'confetti'],
+            ['Eclipse Shadow', 'Cosmic', 38, 14, 85, 54, 240, 26, 8, 'metal', 'rings'],
 
             // 5. CANDY & SWEETS (49-60)
-            ['Cotton Candy', 'Candy', 325, 35, 88, 72, 285, 40, 14, 'candy', 'dots'],
-            ['Matcha Latte', 'Candy', 98, 18, 58, 60, 102, 28, 11, 'matte', 'dots'],
-            ['Bubblegum Pop', 'Candy', 332, 22, 92, 66, 325, 44, 12, 'candy', 'rings'],
-            ['Berry Sorbet', 'Candy', 298, 22, 82, 62, 290, 42, 11, 'glossy', 'dots'],
-            ['Citrus Zest', 'Candy', 48, 20, 94, 58, 35, 46, 10, 'candy', 'diagonal'],
-            ['Peach Cream', 'Candy', 18, 14, 86, 70, 16, 38, 13, 'candy', 'waves'],
-            ['Mint Choco', 'Candy', 158, 12, 68, 60, 24, 32, 9, 'glossy', 'grid'],
-            ['Mango Tango', 'Candy', 34, 16, 96, 58, 24, 50, 10, 'candy', 'waves'],
-            ['Grape Soda', 'Candy', 274, 16, 84, 62, 272, 48, 10, 'glass', 'dots'],
-            ['Honey Glaze', 'Candy', 42, 10, 92, 58, 34, 48, 9, 'glossy', 'rings'],
-            ['Strawberry Milk', 'Candy', 346, 12, 84, 72, 344, 36, 14, 'candy', 'dots'],
-            ['Blue Raspberry', 'Candy', 196, 18, 94, 58, 206, 54, 10, 'candy', 'waves'],
+            ['Cotton Candy', 'Candy', 325, 35, 88, 68, 285, 44, 16, 'candy', 'confetti'],
+            ['Matcha Latte', 'Candy', 98, 18, 58, 58, 102, 32, 13, 'bevel', 'dots'],
+            ['Bubblegum Pop', 'Candy', 332, 22, 92, 62, 325, 48, 14, 'candy', 'rings'],
+            ['Berry Sorbet', 'Candy', 298, 22, 82, 58, 290, 46, 13, 'bevel', 'dots'],
+            ['Citrus Zest', 'Candy', 48, 20, 94, 55, 35, 50, 12, 'bevel', 'diagonal'],
+            ['Peach Cream', 'Candy', 18, 14, 86, 66, 16, 42, 15, 'candy', 'waves'],
+            ['Mint Choco', 'Candy', 158, 12, 68, 58, 24, 36, 11, 'bevel', 'grid'],
+            ['Mango Tango', 'Candy', 34, 16, 96, 55, 24, 54, 12, 'bevel', 'waves'],
+            ['Grape Soda', 'Candy', 274, 16, 84, 58, 272, 52, 12, 'glass', 'dots'],
+            ['Honey Glaze', 'Candy', 42, 10, 92, 55, 34, 52, 11, 'bevel', 'rings'],
+            ['Strawberry Milk', 'Candy', 346, 12, 84, 68, 344, 40, 16, 'candy', 'confetti'],
+            ['Blue Raspberry', 'Candy', 196, 18, 94, 56, 206, 58, 12, 'bevel', 'waves'],
 
             // 6. LUXURY & METALS (61-72)
-            ['Midas Gold', 'Luxury', 45, 8, 92, 56, 40, 38, 7, 'metal', 'diagonal'],
-            ['Obsidian Luxe', 'Luxury', 42, 48, 76, 56, 225, 18, 5, 'metal', 'grid'],
-            ['Rose Quartz', 'Luxury', 342, 12, 68, 70, 340, 26, 11, 'crystal', 'stars'],
-            ['Royal Sapphire', 'Luxury', 224, 14, 86, 56, 228, 54, 8, 'crystal', 'grid'],
-            ['Emerald Crown', 'Luxury', 148, 14, 82, 48, 154, 46, 7, 'crystal', 'diagonal'],
-            ['Platinum Frost', 'Luxury', 210, 10, 24, 74, 215, 18, 9, 'metal', 'grid'],
-            ['Copper Steampunk', 'Luxury', 24, 12, 72, 52, 22, 34, 8, 'metal', 'rings'],
-            ['Titanium Slate', 'Luxury', 208, 14, 30, 58, 214, 24, 8, 'metal', 'diagonal'],
-            ['Ruby Velvet', 'Luxury', 348, 12, 86, 52, 348, 46, 8, 'crystal', 'rings'],
-            ['Amethyst Gem', 'Luxury', 278, 14, 76, 60, 276, 42, 9, 'crystal', 'stars'],
-            ['Jade Palace', 'Luxury', 160, 12, 64, 50, 162, 38, 8, 'glass', 'waves'],
-            ['Pearl Marble', 'Luxury', 200, 26, 36, 78, 220, 20, 13, 'glass', 'dots'],
+            ['Midas Gold', 'Luxury', 45, 8, 92, 54, 40, 42, 9, 'metal', 'diagonal'],
+            ['Obsidian Luxe', 'Luxury', 42, 48, 76, 54, 225, 22, 8, 'bevel', 'grid'],
+            ['Rose Quartz', 'Luxury', 342, 12, 68, 66, 340, 30, 13, 'crystal', 'confetti'],
+            ['Royal Sapphire', 'Luxury', 224, 14, 86, 54, 228, 58, 11, 'bevel', 'grid'],
+            ['Emerald Crown', 'Luxury', 148, 14, 82, 46, 154, 50, 9, 'crystal', 'diagonal'],
+            ['Platinum Frost', 'Luxury', 210, 10, 26, 70, 215, 22, 11, 'metal', 'grid'],
+            ['Copper Steampunk', 'Luxury', 24, 12, 72, 50, 22, 38, 10, 'metal', 'rings'],
+            ['Titanium Slate', 'Luxury', 208, 14, 32, 56, 214, 28, 10, 'metal', 'diagonal'],
+            ['Ruby Velvet', 'Luxury', 348, 12, 86, 50, 348, 50, 10, 'bevel', 'rings'],
+            ['Amethyst Gem', 'Luxury', 278, 14, 76, 58, 276, 46, 11, 'crystal', 'confetti'],
+            ['Jade Palace', 'Luxury', 160, 12, 66, 48, 162, 42, 10, 'bevel', 'waves'],
+            ['Pearl Marble', 'Luxury', 200, 26, 38, 74, 220, 24, 15, 'glass', 'dots'],
 
             // 7. RETRO & PIXEL (73-84)
-            ['GameBoy Classic', 'Retro', 82, 8, 44, 52, 86, 36, 10, 'pixel', 'grid'],
-            ['NES 8-Bit', 'Retro', 0, 52, 85, 56, 220, 30, 8, 'pixel', 'dots'],
-            ['CRT Amber', 'Retro', 36, 8, 94, 54, 32, 52, 7, 'pixel', 'grid'],
-            ['Commodore Blue', 'Retro', 218, 18, 76, 62, 228, 52, 11, 'pixel', 'grid'],
-            ['PICO-8 Pop', 'Retro', 340, 48, 88, 60, 232, 42, 10, 'pixel', 'dots'],
-            ['VHS Tracking', 'Retro', 188, 44, 84, 58, 245, 36, 9, 'pixel', 'diagonal'],
-            ['Pixel Dungeon', 'Retro', 26, 32, 66, 52, 20, 28, 8, 'pixel', 'grid'],
-            ['Floppy Disk', 'Retro', 212, 36, 80, 58, 216, 36, 9, 'matte', 'grid'],
-            ['Polaroid 79', 'Retro', 28, 28, 74, 62, 32, 28, 12, 'matte', 'dots'],
-            ['Cassette Tape', 'Retro', 14, 38, 82, 56, 222, 26, 8, 'pixel', 'diagonal'],
-            ['SNES Pastel', 'Retro', 252, 38, 68, 68, 246, 34, 12, 'pixel', 'dots'],
-            ['CRT Phosphor', 'Retro', 128, 10, 90, 52, 132, 48, 6, 'pixel', 'grid'],
+            ['GameBoy Classic', 'Retro', 82, 8, 46, 50, 86, 40, 12, 'pixel', 'grid'],
+            ['NES 8-Bit', 'Retro', 0, 52, 88, 54, 220, 34, 10, 'pixel', 'confetti'],
+            ['CRT Amber', 'Retro', 36, 8, 94, 52, 32, 54, 9, 'pixel', 'grid'],
+            ['Commodore Blue', 'Retro', 218, 18, 78, 58, 228, 56, 13, 'pixel', 'grid'],
+            ['PICO-8 Pop', 'Retro', 340, 48, 88, 58, 232, 46, 12, 'bevel', 'confetti'],
+            ['VHS Tracking', 'Retro', 188, 44, 84, 56, 245, 40, 11, 'pixel', 'diagonal'],
+            ['Pixel Dungeon', 'Retro', 26, 32, 68, 50, 20, 32, 10, 'pixel', 'grid'],
+            ['Floppy Disk', 'Retro', 212, 36, 82, 56, 216, 40, 11, 'bevel', 'grid'],
+            ['Polaroid 79', 'Retro', 28, 28, 76, 58, 32, 32, 14, 'matte', 'dots'],
+            ['Cassette Tape', 'Retro', 14, 38, 84, 54, 222, 30, 10, 'pixel', 'diagonal'],
+            ['SNES Pastel', 'Retro', 252, 38, 70, 64, 246, 38, 14, 'bevel', 'confetti'],
+            ['CRT Phosphor', 'Retro', 128, 10, 90, 50, 132, 52, 8, 'pixel', 'grid'],
 
             // 8. DARK & HUSH (85-96)
-            ['HUSH Blackout', 'Dark', 352, 22, 88, 54, 225, 30, 5, 'metal', 'rings'],
-            ['Toxic Biohazard', 'Dark', 86, 18, 94, 52, 95, 42, 6, 'neon', 'diagonal'],
-            ['Haunted Crypt', 'Dark', 268, 22, 62, 52, 255, 34, 6, 'matte', 'stars'],
-            ['Crimson Shadow', 'Dark', 355, 16, 84, 48, 355, 38, 6, 'glossy', 'diagonal'],
-            ['Ghost Fog', 'Dark', 190, 14, 38, 68, 205, 22, 8, 'glass', 'waves'],
-            ['Void Stalker', 'Dark', 282, 26, 84, 56, 270, 48, 5, 'neon', 'rings'],
-            ['Midnight Coven', 'Dark', 310, 20, 74, 54, 285, 42, 7, 'crystal', 'stars'],
-            ['Venom Fang', 'Dark', 118, 24, 88, 50, 140, 42, 6, 'glossy', 'diagonal'],
-            ['Ashen Ruin', 'Dark', 22, 14, 34, 54, 20, 18, 7, 'matte', 'dots'],
-            ['Phantom Static', 'Dark', 198, 22, 58, 64, 215, 26, 7, 'pixel', 'grid'],
-            ['Abyssal Dread', 'Dark', 230, 18, 70, 48, 232, 52, 5, 'glass', 'waves'],
-            ['Malakor Gold', 'Dark', 44, 16, 92, 56, 350, 32, 5, 'metal', 'rings'],
+            ['HUSH Blackout', 'Dark', 352, 22, 88, 52, 225, 34, 7, 'bevel', 'rings'],
+            ['Toxic Biohazard', 'Dark', 86, 18, 94, 50, 95, 46, 8, 'neon', 'diagonal'],
+            ['Haunted Crypt', 'Dark', 268, 22, 64, 50, 255, 38, 8, 'bevel', 'confetti'],
+            ['Crimson Shadow', 'Dark', 355, 16, 84, 48, 355, 42, 8, 'bevel', 'diagonal'],
+            ['Ghost Fog', 'Dark', 190, 14, 40, 64, 205, 26, 10, 'glass', 'waves'],
+            ['Void Stalker', 'Dark', 282, 26, 84, 54, 270, 52, 7, 'neon', 'rings'],
+            ['Midnight Coven', 'Dark', 310, 20, 74, 52, 285, 46, 9, 'crystal', 'confetti'],
+            ['Venom Fang', 'Dark', 118, 24, 88, 48, 140, 46, 8, 'bevel', 'diagonal'],
+            ['Ashen Ruin', 'Dark', 22, 14, 36, 52, 20, 22, 9, 'matte', 'dots'],
+            ['Phantom Static', 'Dark', 198, 22, 60, 60, 215, 30, 9, 'pixel', 'grid'],
+            ['Abyssal Dread', 'Dark', 230, 18, 72, 48, 232, 56, 7, 'bevel', 'waves'],
+            ['Malakor Gold', 'Dark', 44, 16, 92, 54, 350, 36, 7, 'metal', 'rings'],
 
             // 9. ART & ABSTRACT (97-108)
-            ['Bauhaus Primary', 'Art', 0, 62, 88, 56, 220, 22, 10, 'matte', 'grid'],
-            ['Origami Paper', 'Art', 18, 44, 78, 68, 215, 24, 12, 'matte', 'diagonal'],
-            ['Stained Glass', 'Art', 210, 48, 90, 56, 230, 42, 9, 'crystal', 'grid'],
-            ['Blueprint CAD', 'Art', 206, 12, 85, 64, 214, 68, 12, 'glass', 'grid'],
-            ['Pop Art Comic', 'Art', 345, 58, 96, 58, 230, 38, 10, 'glossy', 'dots'],
-            ['Neon Graffiti', 'Art', 312, 52, 95, 58, 225, 32, 8, 'neon', 'diagonal'],
-            ['Nordic Minimal', 'Art', 198, 26, 38, 64, 210, 22, 11, 'matte', 'dots'],
-            ['Prism Spectrum', 'Art', 0, 58, 92, 58, 235, 36, 8, 'crystal', 'stars'],
-            ['Zen Garden', 'Art', 135, 22, 42, 56, 145, 20, 10, 'matte', 'rings'],
-            ['Watercolor Wash', 'Art', 185, 36, 70, 68, 215, 34, 13, 'glass', 'waves'],
-            ['Sunset Mirage', 'Art', 330, 26, 90, 62, 275, 46, 11, 'glossy', 'waves'],
-            ['Chalkboard Art', 'Art', 46, 46, 78, 70, 155, 24, 9, 'matte', 'dots']
+            ['Bauhaus Primary', 'Art', 0, 62, 90, 54, 220, 26, 12, 'bevel', 'grid'],
+            ['Origami Paper', 'Art', 18, 44, 78, 64, 215, 28, 14, 'matte', 'diagonal'],
+            ['Stained Glass', 'Art', 210, 48, 90, 54, 230, 46, 11, 'crystal', 'grid'],
+            ['Blueprint CAD', 'Art', 206, 12, 86, 60, 214, 70, 14, 'glass', 'grid'],
+            ['Pop Art Comic', 'Art', 345, 58, 96, 56, 230, 42, 12, 'bevel', 'confetti'],
+            ['Neon Graffiti', 'Art', 312, 52, 95, 56, 225, 36, 10, 'neon', 'diagonal'],
+            ['Nordic Minimal', 'Art', 198, 26, 40, 62, 210, 26, 13, 'matte', 'dots'],
+            ['Prism Spectrum', 'Art', 0, 58, 92, 56, 235, 40, 10, 'bevel', 'confetti'],
+            ['Zen Garden', 'Art', 135, 22, 44, 54, 145, 24, 12, 'matte', 'rings'],
+            ['Watercolor Wash', 'Art', 185, 36, 72, 64, 215, 38, 15, 'glass', 'waves'],
+            ['Sunset Mirage', 'Art', 330, 26, 90, 58, 275, 50, 13, 'bevel', 'waves'],
+            ['Royal Arcade', 'Art', 45, 52, 94, 56, 224, 62, 12, 'bevel', 'confetti']
         ];
 
-        const THEMES = RAW_THEME_SPECS.map((s, idx) => buildTheme(idx + 1, ...s));
+        const THEMES = [
+            BLOCK_BLAST_CLASSIC,
+            ...RAW_THEME_SPECS.map((s, idx) => buildTheme(idx + 2, ...s))
+        ];
 
         // =========================================================================
-        // 2. WEB AUDIO MARIMBA & COMBO CHIME SYNTHESIZER
+        // 3. WEB AUDIO SATISFYING POP, DROP & ESCALATING COMBO CHIMES
         // =========================================================================
         let audioCtx = null;
         function getAudio() {
@@ -642,41 +698,41 @@
 
                 if (type === 'pickup') {
                     const o = ctx.createOscillator(), g = ctx.createGain();
-                    o.type = 'sine'; o.frequency.setValueAtTime(360, t); o.frequency.exponentialRampToValueAtTime(520, t + 0.06);
-                    g.gain.setValueAtTime(0.12, t); g.gain.exponentialRampToValueAtTime(0.001, t + 0.06);
-                    o.connect(g); g.connect(ctx.destination); o.start(t); o.stop(t + 0.06);
+                    o.type = 'sine'; o.frequency.setValueAtTime(380, t); o.frequency.exponentialRampToValueAtTime(560, t + 0.055);
+                    g.gain.setValueAtTime(0.11, t); g.gain.exponentialRampToValueAtTime(0.001, t + 0.055);
+                    o.connect(g); g.connect(ctx.destination); o.start(t); o.stop(t + 0.055);
                 } else if (type === 'place') {
                     const o = ctx.createOscillator(), g = ctx.createGain();
-                    o.type = 'triangle'; o.frequency.setValueAtTime(240, t); o.frequency.exponentialRampToValueAtTime(140, t + 0.08);
-                    g.gain.setValueAtTime(0.2, t); g.gain.exponentialRampToValueAtTime(0.001, t + 0.09);
+                    o.type = 'triangle'; o.frequency.setValueAtTime(220, t); o.frequency.exponentialRampToValueAtTime(115, t + 0.08);
+                    g.gain.setValueAtTime(0.22, t); g.gain.exponentialRampToValueAtTime(0.001, t + 0.09);
                     o.connect(g); g.connect(ctx.destination); o.start(t); o.stop(t + 0.09);
                 } else if (type === 'clear') {
-                    const base = 392 * Math.pow(1.08, Math.min(8, combo));
+                    const base = 392 * Math.pow(1.075, Math.min(10, combo));
                     [1, 1.25, 1.5, 2].forEach((mult, idx) => {
                         const o = ctx.createOscillator(), g = ctx.createGain();
                         o.type = 'triangle';
-                        o.frequency.setValueAtTime(base * mult, t + idx * 0.045);
-                        g.gain.setValueAtTime(0.18, t + idx * 0.045);
-                        g.gain.exponentialRampToValueAtTime(0.001, t + idx * 0.045 + 0.28);
+                        o.frequency.setValueAtTime(base * mult, t + idx * 0.042);
+                        g.gain.setValueAtTime(0.18, t + idx * 0.042);
+                        g.gain.exponentialRampToValueAtTime(0.001, t + idx * 0.042 + 0.28);
                         o.connect(g); g.connect(ctx.destination);
-                        o.start(t + idx * 0.045); o.stop(t + idx * 0.045 + 0.28);
+                        o.start(t + idx * 0.042); o.stop(t + idx * 0.042 + 0.28);
                     });
                 } else if (type === 'theme') {
-                    [523.25, 659.25, 783.99, 1046.5, 1318.5].forEach((f, idx) => {
+                    [523.25, 659.25, 783.99, 1046.5].forEach((f, idx) => {
                         const o = ctx.createOscillator(), g = ctx.createGain();
                         o.type = 'sine';
-                        o.frequency.setValueAtTime(f, t + idx * 0.04);
-                        g.gain.setValueAtTime(0.14, t + idx * 0.04);
-                        g.gain.exponentialRampToValueAtTime(0.001, t + idx * 0.04 + 0.32);
+                        o.frequency.setValueAtTime(f, t + idx * 0.045);
+                        g.gain.setValueAtTime(0.14, t + idx * 0.045);
+                        g.gain.exponentialRampToValueAtTime(0.001, t + idx * 0.045 + 0.3);
                         o.connect(g); g.connect(ctx.destination);
-                        o.start(t + idx * 0.04); o.stop(t + idx * 0.04 + 0.32);
+                        o.start(t + idx * 0.045); o.stop(t + idx * 0.045 + 0.3);
                     });
                 } else if (type === 'gameover') {
-                    [300, 240, 180, 120].forEach((f, idx) => {
+                    [310, 250, 190, 130].forEach((f, idx) => {
                         const o = ctx.createOscillator(), g = ctx.createGain();
                         o.type = 'sawtooth';
                         o.frequency.setValueAtTime(f, t + idx * 0.11);
-                        g.gain.setValueAtTime(0.14, t + idx * 0.11);
+                        g.gain.setValueAtTime(0.13, t + idx * 0.11);
                         g.gain.exponentialRampToValueAtTime(0.001, t + idx * 0.11 + 0.22);
                         o.connect(g); g.connect(ctx.destination);
                         o.start(t + idx * 0.11); o.stop(t + idx * 0.11 + 0.22);
@@ -686,10 +742,9 @@
         }
 
         // =========================================================================
-        // 3. BLOCK SHAPES CATALOG (AUTHENTIC BLOCK BLAST SHAPES)
+        // 4. BLOCK SHAPES CATALOG
         // =========================================================================
         const SHAPES = [
-            // Single & Small
             [[1]],
             [[1, 1]],
             [[1], [1]],
@@ -699,17 +754,14 @@
             [[1], [1], [1], [1]],
             [[1, 1, 1, 1, 1]],
             [[1], [1], [1], [1], [1]],
-            // Squares & Rectangles
             [[1, 1], [1, 1]],
             [[1, 1, 1], [1, 1, 1]],
             [[1, 1], [1, 1], [1, 1]],
             [[1, 1, 1], [1, 1, 1], [1, 1, 1]],
-            // Small Corners (2x2 L)
             [[1, 0], [1, 1]],
             [[0, 1], [1, 1]],
             [[1, 1], [1, 0]],
             [[1, 1], [0, 1]],
-            // Big L & J Shapes
             [[1, 0, 0], [1, 0, 0], [1, 1, 1]],
             [[0, 0, 1], [0, 0, 1], [1, 1, 1]],
             [[1, 1, 1], [1, 0, 0], [1, 0, 0]],
@@ -718,33 +770,30 @@
             [[0, 1], [0, 1], [1, 1]],
             [[1, 1, 1], [1, 0, 0]],
             [[1, 1, 1], [0, 0, 1]],
-            // T-Shapes
             [[1, 1, 1], [0, 1, 0]],
             [[0, 1, 0], [1, 1, 1]],
             [[1, 0], [1, 1], [1, 0]],
             [[0, 1], [1, 1], [0, 1]],
-            // S & Z Shapes
             [[1, 1, 0], [0, 1, 1]],
             [[0, 1, 1], [1, 1, 0]],
             [[1, 0], [1, 1], [0, 1]],
             [[0, 1], [1, 1], [1, 0]],
-            // Diagonals
             [[1, 0], [0, 1]],
             [[0, 1], [1, 0]],
             [[1, 0, 0], [0, 1, 0], [0, 0, 1]]
         ];
 
         // =========================================================================
-        // 4. GAME STATE, WALLET & THEME SHIFT ENGINE
+        // 5. GAME STATE & CANVAS LAYOUT
         // =========================================================================
         const GRID = 8;
         const LOGICAL_W = 440;
-        const LOGICAL_H = 630;
+        const LOGICAL_H = 620;
         const CELL = 48;
         const BOARD_SIZE = GRID * CELL; // 384
         const BOARD_X = (LOGICAL_W - BOARD_SIZE) / 2; // 28
-        const BOARD_Y = 24;
-        const TRAY_Y = 524;
+        const BOARD_Y = 20;
+        const TRAY_Y = 516;
         const TRAY_X = [82, 220, 358];
 
         const canvas = document.getElementById('game-canvas');
@@ -764,17 +813,16 @@
         window.addEventListener('resize', setupHiDPI);
         setupHiDPI();
 
-        // State
-        let board = [];          // 8x8: null or { colorIdx: 0..5, pop: 0..1 }
+        let board = [];
         let tray = [null, null, null];
         let score = 0;
         let bestScore = parseInt(localStorage.getItem('blockblast_best')) || 0;
         let sessionCoins = 0;
         let combo = 0;
+        let movesSinceClear = 0;
         let nextMilestone = 500;
         let gameOverFlag = false;
 
-        // Theme Shift Modes
         const SHIFT_MODES = [
             { id: 'HYBRID', label: '🔀 500 + RND' },
             { id: 'MILESTONE', label: '🎯 EVERY 500' },
@@ -786,12 +834,11 @@
         let themesSeenSet = new Set([0]);
         let selectedGalleryCat = 'ALL';
 
-        // Visual FX State
         let particles = [];
         let floatingTexts = [];
         let clearFlashes = [];
         let screenShake = 0;
-        let drag = null; // { slotIdx, piece, pointerId, x, y, offsetY, snapRow, snapCol, previewRows, previewCols }
+        let drag = null;
 
         function getWallet() { return parseInt(localStorage.getItem('arcade_coins')) || 0; }
         function addHubCoins(raw) {
@@ -817,7 +864,8 @@
             root.style.setProperty('--accent', t.accent);
             root.style.setProperty('--accent2', t.accent2);
 
-            document.getElementById('active-theme-name').innerText = `#${t.id} ${t.name.toUpperCase()}`;
+            const shortName = t.name.length > 15 ? t.name.slice(0, 14) + '…' : t.name;
+            document.getElementById('active-theme-name').innerText = `#${t.id} ${shortName.toUpperCase()}`;
             updateNextShiftText();
 
             if (reason) {
@@ -828,8 +876,8 @@
                 clearTimeout(toast._t);
                 toast._t = setTimeout(() => toast.classList.remove('show'), 2500);
 
-                // Celebratory border particle burst!
-                for (let i = 0; i < 24; i++) {
+                // Diamond confetti burst around board
+                for (let i = 0; i < 26; i++) {
                     const edge = i % 4;
                     let px = BOARD_X + Math.random() * BOARD_SIZE;
                     let py = BOARD_Y + Math.random() * BOARD_SIZE;
@@ -841,8 +889,11 @@
                         x: px, y: py,
                         vx: (Math.random() - 0.5) * 6,
                         vy: (Math.random() - 0.5) * 6,
-                        size: Math.random() * 5 + 3,
+                        size: Math.random() * 6 + 4,
+                        rot: Math.random() * Math.PI,
+                        vRot: (Math.random() - 0.5) * 0.25,
                         color: t.blocks[i % t.blocks.length],
+                        shape: 'diamond',
                         life: 1.0
                     });
                 }
@@ -868,23 +919,200 @@
             const mode = SHIFT_MODES[shiftModeIdx].id;
             const el = document.getElementById('next-shift-label');
             if (mode === 'LOCKED') el.innerText = 'THEME LOCKED';
-            else if (mode === 'CHAOS') el.innerText = 'SHIFTS ON EVERY CLEAR';
-            else el.innerText = `NEXT SHIFT AT ${nextMilestone.toLocaleString()}`;
+            else if (mode === 'CHAOS') el.innerText = 'SHIFT EVERY CLEAR';
+            else el.innerText = `SHIFT AT ${nextMilestone.toLocaleString()}`;
         }
 
         // =========================================================================
-        // 5. CORE 8×8 BOARD LOGIC, SMART PIECE GENERATOR & LINE CLEARING
+        // 6. SMART MATHEMATICAL 3-STEP COMBO-ASSIST PIECE GENERATOR
+        // (Simulates 3-piece chains to guarantee solvability & engineer clutch combos!)
         // =========================================================================
         function createEmptyBoard() {
             return Array.from({ length: GRID }, () => Array(GRID).fill(null));
+        }
+
+        function toSimGrid(b) {
+            return b.map(row => row.map(cell => (cell !== null ? 1 : 0)));
+        }
+
+        function canPlaceOnSim(sim, shape, row, col) {
+            const rows = shape.length, cols = shape[0].length;
+            if (row < 0 || col < 0 || row + rows > GRID || col + cols > GRID) return false;
+            for (let r = 0; r < rows; r++) {
+                for (let c = 0; c < cols; c++) {
+                    if (shape[r][c] && sim[row + r][col + c]) return false;
+                }
+            }
+            return true;
+        }
+
+        function simulatePlaceAndScore(sim, shape, row, col) {
+            const next = sim.map(r => r.slice());
+            let touches = 0;
+            let blockCount = 0;
+
+            for (let r = 0; r < shape.length; r++) {
+                for (let c = 0; c < shape[0].length; c++) {
+                    if (!shape[r][c]) continue;
+                    const br = row + r, bc = col + c;
+                    next[br][bc] = 1;
+                    blockCount++;
+                    // Reward flush edges & neighbors so pieces nest cleanly
+                    if (br === 0 || sim[br - 1][bc]) touches++;
+                    if (br === GRID - 1 || sim[br + 1][bc]) touches++;
+                    if (bc === 0 || sim[br][bc - 1]) touches++;
+                    if (bc === GRID - 1 || sim[br][bc + 1]) touches++;
+                }
+            }
+
+            // Detect completed rows & columns
+            const fullRows = [], fullCols = [];
+            for (let r = 0; r < GRID; r++) {
+                if (next[r].every(v => v === 1)) fullRows.push(r);
+            }
+            for (let c = 0; c < GRID; c++) {
+                let full = true;
+                for (let r = 0; r < GRID; r++) if (!next[r][c]) { full = false; break; }
+                if (full) fullCols.push(c);
+            }
+
+            const linesCleared = fullRows.length + fullCols.length;
+            fullRows.forEach(r => { for (let c = 0; c < GRID; c++) next[r][c] = 0; });
+            fullCols.forEach(c => { for (let r = 0; r < GRID; r++) next[r][c] = 0; });
+
+            // Score how well this placement sets up the NEXT piece for a line clear!
+            let nearComplete = 0;
+            for (let r = 0; r < GRID; r++) {
+                let cnt = 0;
+                for (let c = 0; c < GRID; c++) cnt += next[r][c];
+                if (cnt === 7) nearComplete += 26;
+                else if (cnt === 6) nearComplete += 11;
+            }
+            for (let c = 0; c < GRID; c++) {
+                let cnt = 0;
+                for (let r = 0; r < GRID; r++) cnt += next[r][c];
+                if (cnt === 7) nearComplete += 26;
+                else if (cnt === 6) nearComplete += 11;
+            }
+
+            // Penalize creating isolated 1x1 dead holes
+            let isolatedHoles = 0;
+            for (let r = 0; r < GRID; r++) {
+                for (let c = 0; c < GRID; c++) {
+                    if (next[r][c] === 0) {
+                        const up = r === 0 || next[r - 1][c];
+                        const dn = r === GRID - 1 || next[r + 1][c];
+                        const lf = c === 0 || next[r][c - 1];
+                        const rt = c === GRID - 1 || next[r][c + 1];
+                        if (up && dn && lf && rt) isolatedHoles++;
+                    }
+                }
+            }
+
+            const multiBonus = linesCleared >= 2 ? linesCleared * 110 : 0;
+            const heuristic = (linesCleared * 180) + multiBonus + nearComplete + (touches * 4.5) + (blockCount * 2.5) - (isolatedHoles * 32);
+
+            return { next, linesCleared, heuristic };
+        }
+
+        function generateSmartTray() {
+            let sim = toSimGrid(board);
+            const filledCells = sim.flat().reduce((a, b) => a + b, 0);
+            const fillRatio = filledCells / 64;
+
+            // Dynamic "Clutch" Assist:
+            // Stronger combo-sniping when board is >50% full or when player has an active streak!
+            const highScoreDecay = Math.min(0.18, score / 45000);
+            const assistStrength = Math.max(0.55, Math.min(0.95, 0.72 + (fillRatio > 0.5 ? 0.2 : 0) + (combo > 0 ? 0.08 : 0) - highScoreDecay));
+
+            const chosenPieces = [];
+            const usedShapeIndices = new Set();
+            let plannedClears = 0;
+
+            for (let step = 0; step < 3; step++) {
+                const candidates = [];
+
+                for (let sIdx = 0; sIdx < SHAPES.length; sIdx++) {
+                    const shape = SHAPES[sIdx];
+                    let bestMove = null;
+
+                    for (let r = 0; r <= GRID - shape.length; r++) {
+                        for (let c = 0; c <= GRID - shape[0].length; c++) {
+                            if (!canPlaceOnSim(sim, shape, r, c)) continue;
+                            const res = simulatePlaceAndScore(sim, shape, r, c);
+                            if (!bestMove || res.heuristic > bestMove.heuristic) {
+                                bestMove = { sIdx, shape, row: r, col: c, ...res };
+                            }
+                        }
+                    }
+
+                    if (bestMove) {
+                        // Slight penalty for duplicate shapes in the same tray
+                        const dupPenalty = usedShapeIndices.has(sIdx) ? 45 : 0;
+                        // Slight boost for medium/fun shapes when board isn't super crowded
+                        const cells = shape.flat().reduce((a, b) => a + b, 0);
+                        const sizeBias = fillRatio > 0.62 ? (cells <= 4 ? 18 : -15) : (cells >= 3 && cells <= 5 ? 12 : 0);
+                        // Extra boost on step 2 or 3 if we haven't engineered a clear yet!
+                        const comboRescue = (step >= 1 && plannedClears === 0 && bestMove.linesCleared > 0) ? 140 : 0;
+
+                        candidates.push({
+                            ...bestMove,
+                            rankScore: bestMove.heuristic + sizeBias + comboRescue - dupPenalty + (Math.random() * 14)
+                        });
+                    }
+                }
+
+                if (candidates.length > 0) {
+                    candidates.sort((a, b) => b.rankScore - a.rankScore);
+
+                    // Pick from top smart candidates based on assistStrength
+                    let pick;
+                    if (Math.random() < assistStrength) {
+                        const topPool = candidates.slice(0, Math.min(3, candidates.length));
+                        pick = topPool[Math.floor(Math.random() * topPool.length)];
+                    } else {
+                        const midPool = candidates.slice(0, Math.min(10, candidates.length));
+                        pick = midPool[Math.floor(Math.random() * midPool.length)];
+                    }
+
+                    usedShapeIndices.add(pick.sIdx);
+                    sim = pick.next;
+                    plannedClears += pick.linesCleared;
+                    chosenPieces.push({
+                        shape: pick.shape,
+                        colorIdx: Math.floor(Math.random() * 6),
+                        scalePop: 0.1
+                    });
+                } else {
+                    // Fallback if simulated board is completely full
+                    const randShape = SHAPES[Math.floor(Math.random() * SHAPES.length)];
+                    chosenPieces.push({
+                        shape: randShape,
+                        colorIdx: Math.floor(Math.random() * 6),
+                        scalePop: 0.1
+                    });
+                }
+            }
+
+            // Ensure distinct vibrant colors across the 3 tray pieces
+            const colorPool = [0, 1, 2, 3, 4, 5].sort(() => Math.random() - 0.5);
+            chosenPieces.forEach((p, idx) => p.colorIdx = colorPool[idx]);
+
+            // Shuffle tray slot order so the player discovers the winning sequence!
+            for (let i = chosenPieces.length - 1; i > 0; i--) {
+                const j = Math.floor(Math.random() * (i + 1));
+                [chosenPieces[i], chosenPieces[j]] = [chosenPieces[j], chosenPieces[i]];
+            }
+
+            tray = chosenPieces;
+            checkGameOver();
         }
 
         function canPlaceShape(shape, row, col) {
             for (let r = 0; r < shape.length; r++) {
                 for (let c = 0; c < shape[0].length; c++) {
                     if (!shape[r][c]) continue;
-                    const br = row + r;
-                    const bc = col + c;
+                    const br = row + r, bc = col + c;
                     if (br < 0 || br >= GRID || bc < 0 || bc >= GRID) return false;
                     if (board[br][bc] !== null) return false;
                 }
@@ -901,45 +1129,24 @@
             return false;
         }
 
-        function generateTrayPieces() {
-            const fitShapes = SHAPES.filter(s => canFitAnywhere(s));
-            for (let i = 0; i < 3; i++) {
-                // Guarantee at least the first two pieces are playable if any shape fits (classic Block Blast feel!)
-                const pool = (i < 2 && fitShapes.length > 0) ? fitShapes : SHAPES;
-                const shape = pool[Math.floor(Math.random() * pool.length)];
-                tray[i] = {
-                    shape,
-                    colorIdx: Math.floor(Math.random() * 6),
-                    scalePop: 0.1
-                };
-            }
-            checkGameOver();
-        }
-
         function getPreviewClears(shape, row, col) {
-            const rowsToClear = [];
-            const colsToClear = [];
-
+            const rowsToClear = [], colsToClear = [];
             for (let r = 0; r < GRID; r++) {
                 let full = true;
                 for (let c = 0; c < GRID; c++) {
-                    const occupied = board[r][c] !== null ||
-                        (r >= row && r < row + shape.length && c >= col && c < col + shape[0].length && shape[r - row][c - col] === 1);
-                    if (!occupied) { full = false; break; }
+                    const occ = board[r][c] !== null || (r >= row && r < row + shape.length && c >= col && c < col + shape[0].length && shape[r - row][c - col] === 1);
+                    if (!occ) { full = false; break; }
                 }
                 if (full) rowsToClear.push(r);
             }
-
             for (let c = 0; c < GRID; c++) {
                 let full = true;
                 for (let r = 0; r < GRID; r++) {
-                    const occupied = board[r][c] !== null ||
-                        (r >= row && r < row + shape.length && c >= col && c < col + shape[0].length && shape[r - row][c - col] === 1);
-                    if (!occupied) { full = false; break; }
+                    const occ = board[r][c] !== null || (r >= row && r < row + shape.length && c >= col && c < col + shape[0].length && shape[r - row][c - col] === 1);
+                    if (!occ) { full = false; break; }
                 }
                 if (full) colsToClear.push(c);
             }
-
             return { rowsToClear, colsToClear };
         }
 
@@ -961,80 +1168,74 @@
             playSfx('place');
             addScore(blockCount * 2, BOARD_X + (col + shape[0].length / 2) * CELL, BOARD_Y + (row + shape.length / 2) * CELL, false);
 
-            // Evaluate Completed Rows & Columns
-            const fullRows = [];
-            const fullCols = [];
+            const fullRows = [], fullCols = [];
             for (let r = 0; r < GRID; r++) {
                 if (board[r].every(cell => cell !== null)) fullRows.push(r);
             }
             for (let c = 0; c < GRID; c++) {
-                let allFilled = true;
-                for (let r = 0; r < GRID; r++) if (board[r][c] === null) { allFilled = false; break; }
-                if (allFilled) fullCols.push(c);
+                let full = true;
+                for (let r = 0; r < GRID; r++) if (board[r][c] === null) { full = false; break; }
+                if (full) fullCols.push(c);
             }
 
             const totalLines = fullRows.length + fullCols.length;
             const theme = currentTheme();
+            const pieceColor = theme.blocks[piece.colorIdx % theme.blocks.length];
 
             if (totalLines > 0) {
                 combo++;
+                movesSinceClear = 0;
                 playSfx('clear', combo);
                 screenShake = Math.min(14, 4 + totalLines * 3);
 
-                // Spawn Particles & Flash Beams
                 fullRows.forEach(r => {
-                    clearFlashes.push({ x: BOARD_X, y: BOARD_Y + r * CELL, w: BOARD_SIZE, h: CELL, alpha: 0.9, color: theme.accent });
-                    for (let c = 0; c < GRID; c++) {
-                        spawnCellBurst(r, c, theme.blocks[board[r][c]?.colorIdx ?? 0]);
-                    }
+                    clearFlashes.push({ x: BOARD_X, y: BOARD_Y + r * CELL, w: BOARD_SIZE, h: CELL, alpha: 0.92, color: pieceColor });
+                    for (let c = 0; c < GRID; c++) spawnBlockShatter(r, c, pieceColor);
                 });
                 fullCols.forEach(c => {
-                    clearFlashes.push({ x: BOARD_X + c * CELL, y: BOARD_Y, w: CELL, h: BOARD_SIZE, alpha: 0.9, color: theme.accent });
-                    for (let r = 0; r < GRID; r++) {
-                        spawnCellBurst(r, c, theme.blocks[board[r][c]?.colorIdx ?? 0]);
-                    }
+                    clearFlashes.push({ x: BOARD_X + c * CELL, y: BOARD_Y, w: CELL, h: BOARD_SIZE, alpha: 0.92, color: pieceColor });
+                    for (let r = 0; r < GRID; r++) spawnBlockShatter(r, c, pieceColor);
                 });
 
                 fullRows.forEach(r => { for (let c = 0; c < GRID; c++) board[r][c] = null; });
                 fullCols.forEach(c => { for (let r = 0; r < GRID; r++) board[r][c] = null; });
 
-                const linePoints = totalLines * 35 * (totalLines > 1 ? totalLines : 1) + (combo > 1 ? combo * 25 : 0);
+                const linePoints = totalLines * 35 * (totalLines > 1 ? totalLines : 1) + (combo > 1 ? combo * 30 : 0);
                 const cx = BOARD_X + BOARD_SIZE / 2;
                 const cy = BOARD_Y + BOARD_SIZE / 2;
 
-                const praise = totalLines >= 4 ? 'UNBELIEVABLE!' : (totalLines === 3 ? 'AMAZING!' : (totalLines === 2 ? 'GREAT!' : 'CLEAR!'));
+                const praise = totalLines >= 4 ? 'UNBELIEVABLE!' : (totalLines === 3 ? 'AMAZING!' : (totalLines === 2 ? 'GREAT!' : 'GOOD!'));
                 const label = combo > 1 ? `${praise} COMBO x${combo}` : praise;
-                floatingTexts.push({ text: label, x: cx, y: cy - 22, vy: -1.4, life: 1.0, size: 22, color: '#facc15' });
-                addScore(linePoints, cx, cy + 8, true);
-                addHubCoins(totalLines * 12 * combo);
+                floatingTexts.push({ text: label, x: cx, y: cy - 22, vy: -1.35, life: 1.05, size: 24, color: '#facc15' });
+                addScore(linePoints, cx, cy + 12, true);
+                addHubCoins(totalLines * 14 * combo);
 
-                document.getElementById('combo-status-ui').innerText = `🔥 STREAK COMBO x${combo}!`;
+                document.getElementById('streak-pill').innerText = `🔥 COMBO STREAK x${combo}!`;
 
-                // Check All-Clear Bonus!
                 const isAllClear = board.every(r => r.every(cell => cell === null));
                 if (isAllClear) {
-                    floatingTexts.push({ text: '🌟 ALL CLEAR +300!', x: cx, y: cy - 52, vy: -1.2, life: 1.3, size: 24, color: '#34d399' });
+                    floatingTexts.push({ text: '👑 ALL CLEAR +300!', x: cx, y: cy - 56, vy: -1.1, life: 1.35, size: 26, color: '#4ade80' });
                     addScore(300, cx, cy, false);
-                    addHubCoins(150);
-                    if (SHIFT_MODES[shiftModeIdx].id !== 'LOCKED') {
-                        shiftRandomTheme('ALL CLEAR SHIFT');
-                    }
+                    addHubCoins(200);
+                    if (SHIFT_MODES[shiftModeIdx].id !== 'LOCKED') shiftRandomTheme('ALL CLEAR SHIFT');
                 } else {
-                    // Check Chaos / Random Combo Theme Shift!
                     const mode = SHIFT_MODES[shiftModeIdx].id;
-                    if (mode === 'CHAOS') {
-                        shiftRandomTheme('CHAOS SHIFT');
-                    } else if (mode === 'HYBRID' && (totalLines >= 3 || (combo >= 3 && Math.random() < 0.45))) {
-                        shiftRandomTheme('RANDOM COMBO SHIFT');
+                    if (mode === 'CHAOS') shiftRandomTheme('CHAOS SHIFT');
+                    else if (mode === 'HYBRID' && (totalLines >= 3 || (combo >= 3 && Math.random() < 0.45))) {
+                        shiftRandomTheme('COMBO SHIFT');
                     }
                 }
             } else {
-                combo = 0;
-                document.getElementById('combo-status-ui').innerText = 'CLEAR LINES TO BUILD COMBO';
+                // Classic Block Blast grace rule: combo stays alive for up to 3 placements without a clear!
+                movesSinceClear++;
+                if (movesSinceClear >= 3) {
+                    combo = 0;
+                    document.getElementById('streak-pill').innerText = '✨ SMART COMBO ENGINE ACTIVE';
+                }
             }
 
             if (tray.every(p => p === null)) {
-                generateTrayPieces();
+                generateSmartTray();
             } else {
                 checkGameOver();
             }
@@ -1042,7 +1243,12 @@
 
         function addScore(pts, fxX, fxY, showBig) {
             score += pts;
-            document.getElementById('score-ui').innerText = score.toLocaleString();
+            const scEl = document.getElementById('score-ui');
+            scEl.innerText = score.toLocaleString();
+            scEl.classList.add('pop');
+            clearTimeout(scEl._pt);
+            scEl._pt = setTimeout(() => scEl.classList.remove('pop'), 110);
+
             if (score > bestScore) {
                 bestScore = score;
                 localStorage.setItem('blockblast_best', bestScore);
@@ -1050,31 +1256,34 @@
             }
 
             if (showBig) {
-                floatingTexts.push({ text: `+${pts}`, x: fxX, y: fxY, vy: -1.2, life: 1.0, size: 19, color: '#ffffff' });
+                floatingTexts.push({ text: `+${pts}`, x: fxX, y: fxY, vy: -1.2, life: 1.0, size: 20, color: '#ffffff' });
             }
 
-            // Guaranteed Every-500-Points Milestone Theme Shift!
             const mode = SHIFT_MODES[shiftModeIdx].id;
             if (score >= nextMilestone) {
                 while (score >= nextMilestone) nextMilestone += 500;
                 if (mode === 'HYBRID' || mode === 'MILESTONE' || mode === 'CHAOS') {
                     shiftRandomTheme(`${nextMilestone - 500} PTS MILESTONE`);
-                    addHubCoins(50);
+                    addHubCoins(60);
                 }
             }
             updateNextShiftText();
         }
 
-        function spawnCellBurst(r, c, color) {
+        function spawnBlockShatter(r, c, color) {
             const cx = BOARD_X + c * CELL + CELL / 2;
             const cy = BOARD_Y + r * CELL + CELL / 2;
             for (let i = 0; i < 6; i++) {
                 particles.push({
-                    x: cx, y: cy,
-                    vx: (Math.random() - 0.5) * 7,
-                    vy: (Math.random() - 0.5) * 7 - 1,
-                    size: Math.random() * 6 + 3,
+                    x: cx + (Math.random() - 0.5) * 18,
+                    y: cy + (Math.random() - 0.5) * 18,
+                    vx: (Math.random() - 0.5) * 8,
+                    vy: (Math.random() - 0.8) * 8,
+                    size: Math.random() * 8 + 5,
+                    rot: Math.random() * Math.PI,
+                    vRot: (Math.random() - 0.5) * 0.25,
                     color,
+                    shape: i % 2 === 0 ? 'shard' : 'diamond',
                     life: 1.0
                 });
             }
@@ -1103,6 +1312,7 @@
             score = 0;
             sessionCoins = 0;
             combo = 0;
+            movesSinceClear = 0;
             nextMilestone = 500;
             gameOverFlag = false;
             drag = null;
@@ -1112,13 +1322,13 @@
             themesSeenSet = new Set([activeThemeIdx]);
             document.getElementById('score-ui').innerText = '0';
             document.getElementById('best-ui').innerText = bestScore.toLocaleString();
-            document.getElementById('combo-status-ui').innerText = 'DRAG PIECES TO 8×8 GRID';
+            document.getElementById('streak-pill').innerText = '✨ SMART COMBO ENGINE ACTIVE';
             updateNextShiftText();
-            generateTrayPieces();
+            generateSmartTray();
         }
 
         // =========================================================================
-        // 6. POINTER EVENTS (BUTTER-SMOOTH TOUCH & MOUSE DRAG-AND-DROP)
+        // 7. POINTER EVENTS (TOUCH & MOUSE DRAG-AND-DROP)
         // =========================================================================
         function toLogical(clientX, clientY) {
             const rect = canvas.getBoundingClientRect();
@@ -1139,12 +1349,10 @@
             const roundCol = Math.round(exactCol);
             const roundRow = Math.round(exactRow);
 
-            // Direct snap check
             if (canPlaceShape(piece.shape, roundRow, roundCol)) {
                 return { row: roundRow, col: roundCol };
             }
 
-            // Magnetic 1-cell forgiveness for effortless iPad touch placement
             let best = null, bestDist = 0.72;
             for (let dr = -1; dr <= 1; dr++) {
                 for (let dc = -1; dc <= 1; dc++) {
@@ -1164,7 +1372,6 @@
             getAudio();
             const pos = toLogical(e.clientX, e.clientY);
 
-            // Check which of the 3 tray slots was grabbed
             if (pos.y > BOARD_Y + BOARD_SIZE - 8) {
                 let bestSlot = -1, minDist = 85;
                 for (let i = 0; i < 3; i++) {
@@ -1193,32 +1400,27 @@
 
         function updateDragSnap() {
             if (!drag) return;
-            const cx = drag.x;
-            const cy = drag.y + drag.offsetY;
-            drag.snap = computeSnap(drag.piece, cx, cy);
+            drag.snap = computeSnap(drag.piece, drag.x, drag.y + drag.offsetY);
             drag.preview = drag.snap ? getPreviewClears(drag.piece.shape, drag.snap.row, drag.snap.col) : null;
         }
 
         canvas.addEventListener('pointermove', e => {
             if (!drag || e.pointerId !== drag.pointerId) return;
             const pos = toLogical(e.clientX, e.clientY);
-            drag.x = pos.x;
-            drag.y = pos.y;
+            drag.x = pos.x; drag.y = pos.y;
             updateDragSnap();
         });
 
         function finishDrag(e) {
             if (!drag || e.pointerId !== drag.pointerId) return;
-            if (drag.snap) {
-                placePieceOnBoard(drag.slotIdx, drag.snap.row, drag.snap.col);
-            }
+            if (drag.snap) placePieceOnBoard(drag.slotIdx, drag.snap.row, drag.snap.col);
             drag = null;
         }
         canvas.addEventListener('pointerup', finishDrag);
         canvas.addEventListener('pointercancel', finishDrag);
 
         // =========================================================================
-        // 7. 8 DISTINCT BLOCK ART STYLES & BACKGROUND PATTERN RENDERER
+        // 8. AUTHENTIC 4-TRAPEZOID 3D BEVEL BLOCK RENDERER + THEME STYLES
         // =========================================================================
         function roundRectPath(c, x, y, w, h, r) {
             c.beginPath();
@@ -1233,13 +1435,82 @@
         function drawStyledBlock(c, x, y, size, color, style, alpha = 1) {
             c.save();
             c.globalAlpha = alpha;
-            const pad = Math.max(1.5, size * 0.055);
+            const pad = Math.max(1.2, size * 0.032);
             const bx = x + pad, by = y + pad, bw = size - pad * 2, bh = size - pad * 2;
-            const rad = style === 'pixel' ? 2 : (style === 'candy' ? bw * 0.34 : bw * 0.18);
 
+            if (style === 'bevel') {
+                // AUTHENTIC BLOCK BLAST 4-TRAPEZOID 3D FACETED BEVEL!
+                const b = Math.max(3.5, bw * 0.17);
+                const rad = Math.max(3, bw * 0.11);
+
+                // Clip to slightly rounded outer tile
+                roundRectPath(c, bx, by, bw, bh, rad);
+                c.clip();
+
+                // Top Bevel Trapezoid (Brightest Light)
+                c.fillStyle = shadeHex(color, 44);
+                c.beginPath();
+                c.moveTo(bx, by);
+                c.lineTo(bx + bw, by);
+                c.lineTo(bx + bw - b, by + b);
+                c.lineTo(bx + b, by + b);
+                c.closePath();
+                c.fill();
+
+                // Left Bevel Trapezoid (Medium Highlight)
+                c.fillStyle = shadeHex(color, 18);
+                c.beginPath();
+                c.moveTo(bx, by);
+                c.lineTo(bx + b, by + b);
+                c.lineTo(bx + b, by + bh - b);
+                c.lineTo(bx, by + bh);
+                c.closePath();
+                c.fill();
+
+                // Right Bevel Trapezoid (Medium Shadow)
+                c.fillStyle = shadeHex(color, -24);
+                c.beginPath();
+                c.moveTo(bx + bw, by);
+                c.lineTo(bx + bw, by + bh);
+                c.lineTo(bx + bw - b, by + bh - b);
+                c.lineTo(bx + bw - b, by + b);
+                c.closePath();
+                c.fill();
+
+                // Bottom Bevel Trapezoid (Deepest Shadow)
+                c.fillStyle = shadeHex(color, -42);
+                c.beginPath();
+                c.moveTo(bx, by + bh);
+                c.lineTo(bx + b, by + bh - b);
+                c.lineTo(bx + bw - b, by + bh - b);
+                c.lineTo(bx + bw, by + bh);
+                c.closePath();
+                c.fill();
+
+                // Center Face with Subtle Vertical Gradient
+                const faceGrad = c.createLinearGradient(bx + b, by + b, bx + b, by + bh - b);
+                faceGrad.addColorStop(0, shadeHex(color, 8));
+                faceGrad.addColorStop(1, shadeHex(color, -6));
+                c.fillStyle = faceGrad;
+                c.fillRect(bx + b, by + b, bw - b * 2, bh - b * 2);
+
+                // Crisp Top-Left Glossy Specular Edge
+                c.strokeStyle = 'rgba(255,255,255,0.45)';
+                c.lineWidth = 1.4;
+                c.beginPath();
+                c.moveTo(bx + b, by + bh - b);
+                c.lineTo(bx + b, by + b);
+                c.lineTo(bx + bw - b, by + b);
+                c.stroke();
+
+                c.restore();
+                return;
+            }
+
+            const rad = style === 'pixel' ? 2 : (style === 'candy' ? bw * 0.34 : bw * 0.16);
             if (style === 'neon') {
                 roundRectPath(c, bx, by, bw, bh, rad);
-                c.fillStyle = 'rgba(6, 10, 20, 0.85)';
+                c.fillStyle = 'rgba(6, 10, 22, 0.88)';
                 c.fill();
                 c.lineWidth = Math.max(2, size * 0.075);
                 c.strokeStyle = color;
@@ -1253,88 +1524,46 @@
                 c.fill();
             } else if (style === 'crystal') {
                 roundRectPath(c, bx, by, bw, bh, rad);
-                c.fillStyle = color;
-                c.fill();
-                // Diamond facets
-                c.fillStyle = 'rgba(255,255,255,0.34)';
-                c.beginPath();
-                c.moveTo(bx, by); c.lineTo(bx + bw, by); c.lineTo(bx + bw * 0.5, by + bh * 0.5);
-                c.closePath(); c.fill();
-                c.fillStyle = 'rgba(0,0,0,0.24)';
-                c.beginPath();
-                c.moveTo(bx, by + bh); c.lineTo(bx + bw, by + bh); c.lineTo(bx + bw * 0.5, by + bh * 0.5);
-                c.closePath(); c.fill();
-                c.strokeStyle = 'rgba(255,255,255,0.5)';
-                c.lineWidth = 1.2;
-                roundRectPath(c, bx, by, bw, bh, rad);
-                c.stroke();
+                c.fillStyle = color; c.fill();
+                c.fillStyle = 'rgba(255,255,255,0.36)';
+                c.beginPath(); c.moveTo(bx, by); c.lineTo(bx + bw, by); c.lineTo(bx + bw * 0.5, by + bh * 0.5); c.closePath(); c.fill();
+                c.fillStyle = 'rgba(0,0,0,0.26)';
+                c.beginPath(); c.moveTo(bx, by + bh); c.lineTo(bx + bw, by + bh); c.lineTo(bx + bw * 0.5, by + bh * 0.5); c.closePath(); c.fill();
+                c.strokeStyle = 'rgba(255,255,255,0.5)'; c.lineWidth = 1.3;
+                roundRectPath(c, bx, by, bw, bh, rad); c.stroke();
             } else if (style === 'glass') {
                 roundRectPath(c, bx, by, bw, bh, rad);
-                c.fillStyle = color;
-                c.globalAlpha = alpha * 0.72;
-                c.fill();
+                c.fillStyle = color; c.globalAlpha = alpha * 0.74; c.fill();
                 c.globalAlpha = alpha;
-                c.strokeStyle = 'rgba(255,255,255,0.55)';
-                c.lineWidth = 1.5;
-                c.stroke();
+                c.strokeStyle = 'rgba(255,255,255,0.55)'; c.lineWidth = 1.5; c.stroke();
                 c.fillStyle = 'rgba(255,255,255,0.32)';
-                c.beginPath();
-                c.moveTo(bx + 4, by + 3); c.lineTo(bx + bw - 4, by + 3); c.lineTo(bx + 4, by + bh * 0.6);
-                c.closePath(); c.fill();
+                c.beginPath(); c.moveTo(bx + 4, by + 3); c.lineTo(bx + bw - 4, by + 3); c.lineTo(bx + 4, by + bh * 0.6); c.closePath(); c.fill();
             } else if (style === 'pixel') {
-                c.fillStyle = color;
-                c.fillRect(bx, by, bw, bh);
-                c.fillStyle = 'rgba(255,255,255,0.38)';
-                c.fillRect(bx, by, bw, Math.max(3, bw * 0.14));
-                c.fillRect(bx, by, Math.max(3, bw * 0.14), bh);
-                c.fillStyle = 'rgba(0,0,0,0.32)';
-                c.fillRect(bx, by + bh - Math.max(3, bw * 0.14), bw, Math.max(3, bw * 0.14));
-                c.fillRect(bx + bw - Math.max(3, bw * 0.14), by, Math.max(3, bw * 0.14), bh);
+                c.fillStyle = color; c.fillRect(bx, by, bw, bh);
+                const e = Math.max(3, bw * 0.14);
+                c.fillStyle = 'rgba(255,255,255,0.4)'; c.fillRect(bx, by, bw, e); c.fillRect(bx, by, e, bh);
+                c.fillStyle = 'rgba(0,0,0,0.35)'; c.fillRect(bx, by + bh - e, bw, e); c.fillRect(bx + bw - e, by, e, bh);
             } else if (style === 'candy') {
                 roundRectPath(c, bx, by, bw, bh, rad);
-                c.fillStyle = color;
-                c.fill();
-                c.fillStyle = 'rgba(255,255,255,0.45)';
-                c.beginPath();
-                c.ellipse(bx + bw * 0.34, by + bh * 0.28, bw * 0.2, bh * 0.1, -0.4, 0, Math.PI * 2);
-                c.fill();
-                c.strokeStyle = 'rgba(0,0,0,0.16)';
-                c.lineWidth = 1.5;
-                roundRectPath(c, bx, by, bw, bh, rad);
-                c.stroke();
+                c.fillStyle = color; c.fill();
+                c.fillStyle = 'rgba(255,255,255,0.46)';
+                c.beginPath(); c.ellipse(bx + bw * 0.34, by + bh * 0.28, bw * 0.2, bh * 0.1, -0.4, 0, Math.PI * 2); c.fill();
+                c.strokeStyle = 'rgba(0,0,0,0.18)'; c.lineWidth = 1.5;
+                roundRectPath(c, bx, by, bw, bh, rad); c.stroke();
             } else if (style === 'metal') {
                 const grad = c.createLinearGradient(bx, by, bx + bw, by + bh);
-                grad.addColorStop(0, '#ffffff');
-                grad.addColorStop(0.28, color);
-                grad.addColorStop(0.8, color);
-                grad.addColorStop(1, '#090d16');
+                grad.addColorStop(0, shadeHex(color, 55));
+                grad.addColorStop(0.3, color);
+                grad.addColorStop(0.75, color);
+                grad.addColorStop(1, shadeHex(color, -45));
                 roundRectPath(c, bx, by, bw, bh, rad);
-                c.fillStyle = grad;
-                c.fill();
-                c.strokeStyle = 'rgba(255,255,255,0.3)';
-                c.lineWidth = 1;
-                c.stroke();
-            } else if (style === 'matte') {
-                roundRectPath(c, bx, by + 2, bw, bh, rad);
-                c.fillStyle = 'rgba(0,0,0,0.3)';
-                c.fill();
-                roundRectPath(c, bx, by, bw, bh - 2, rad);
-                c.fillStyle = color;
-                c.fill();
+                c.fillStyle = grad; c.fill();
+                c.strokeStyle = 'rgba(255,255,255,0.32)'; c.lineWidth = 1.2; c.stroke();
             } else {
-                // Classic Glossy 3D Block Blast Bevel!
-                roundRectPath(c, bx, by, bw, bh, rad);
-                c.fillStyle = color;
-                c.fill();
-                // Top glossy highlight
-                roundRectPath(c, bx + 3, by + 3, bw - 6, bh * 0.38, rad * 0.6);
-                c.fillStyle = 'rgba(255, 255, 255, 0.34)';
-                c.fill();
-                // Inner bevel rim
-                roundRectPath(c, bx + 1.5, by + 1.5, bw - 3, bh - 3, rad * 0.85);
-                c.strokeStyle = 'rgba(0, 0, 0, 0.22)';
-                c.lineWidth = 2;
-                c.stroke();
+                roundRectPath(c, bx, by + 2, bw, bh, rad);
+                c.fillStyle = 'rgba(0,0,0,0.32)'; c.fill();
+                roundRectPath(c, bx, by, bw, bh - 2, rad);
+                c.fillStyle = color; c.fill();
             }
 
             c.restore();
@@ -1349,10 +1578,23 @@
             bgCtx.strokeStyle = t.accent;
             bgCtx.fillStyle = t.accent;
 
-            if (t.pattern === 'grid') {
+            if (t.pattern === 'confetti') {
+                // Floating Block Blast Diamond Confetti!
+                for (let i = 0; i < 34; i++) {
+                    const px = ((i * 213.7 + Math.sin(bgTime + i) * 20) % w + w) % w;
+                    const py = ((i * 119.3 + bgTime * 16) % h);
+                    const sz = 4 + (i % 4) * 2;
+                    bgCtx.save();
+                    bgCtx.translate(px, py);
+                    bgCtx.rotate(bgTime + i);
+                    bgCtx.globalAlpha = 0.35;
+                    bgCtx.fillStyle = t.blocks[i % t.blocks.length];
+                    bgCtx.fillRect(-sz / 2, -sz / 2, sz, sz);
+                    bgCtx.restore();
+                }
+            } else if (t.pattern === 'grid') {
                 bgCtx.globalAlpha = 0.14;
-                const step = 44;
-                const off = (bgTime * 18) % step;
+                const step = 44, off = (bgTime * 18) % step;
                 for (let x = off; x < w; x += step) { bgCtx.beginPath(); bgCtx.moveTo(x, 0); bgCtx.lineTo(x, h); bgCtx.stroke(); }
                 for (let y = off; y < h; y += step) { bgCtx.beginPath(); bgCtx.moveTo(0, y); bgCtx.lineTo(w, y); bgCtx.stroke(); }
             } else if (t.pattern === 'rings') {
@@ -1378,14 +1620,11 @@
                     bgCtx.beginPath(); bgCtx.moveTo(i + off, 0); bgCtx.lineTo(i - h + off, h); bgCtx.stroke();
                 }
             } else {
-                // Stars or Dots
-                for (let i = 0; i < 42; i++) {
-                    const px = ((i * 197.3) % w);
-                    const py = (((i * 93.7) + bgTime * 22 * (1 + (i % 3) * 0.4)) % h);
-                    bgCtx.globalAlpha = 0.2 + Math.abs(Math.sin(bgTime * 2 + i)) * 0.35;
-                    bgCtx.beginPath();
-                    bgCtx.arc(px, py, t.pattern === 'stars' ? 2.2 : 3.2, 0, Math.PI * 2);
-                    bgCtx.fill();
+                for (let i = 0; i < 40; i++) {
+                    const px = (i * 197.3) % w;
+                    const py = ((i * 93.7) + bgTime * 22 * (1 + (i % 3) * 0.4)) % h;
+                    bgCtx.globalAlpha = 0.25 + Math.abs(Math.sin(bgTime * 2 + i)) * 0.3;
+                    bgCtx.beginPath(); bgCtx.arc(px, py, 3, 0, Math.PI * 2); bgCtx.fill();
                 }
             }
         }
@@ -1402,82 +1641,94 @@
                 screenShake *= 0.84;
             }
 
-            // 1. Board Frame & Shadow
-            roundRectPath(ctx, BOARD_X - 10, BOARD_Y - 10, BOARD_SIZE + 20, BOARD_SIZE + 20, 18);
+            // 1. Authentic Thick Navy Board Container with Inner Shadow
+            roundRectPath(ctx, BOARD_X - 10, BOARD_Y - 10, BOARD_SIZE + 20, BOARD_SIZE + 20, 16);
             ctx.fillStyle = theme.boardBg;
-            ctx.shadowColor = 'rgba(0,0,0,0.6)';
-            ctx.shadowBlur = 24;
+            ctx.shadowColor = 'rgba(0, 0, 0, 0.55)';
+            ctx.shadowBlur = 22;
             ctx.fill();
             ctx.shadowBlur = 0;
-            ctx.lineWidth = 2.5;
+            ctx.lineWidth = 3;
             ctx.strokeStyle = theme.boardBorder;
             ctx.stroke();
 
-            // 2. Empty 8×8 Cells & Placed Blocks
+            // Check which rows/cols will clear on current hover (for Authentic Block Blast color-morph preview!)
+            const clearingRows = new Set(drag && drag.preview ? drag.preview.rowsToClear : []);
+            const clearingCols = new Set(drag && drag.preview ? drag.preview.colsToClear : []);
+            const hoverColor = drag ? theme.blocks[drag.piece.colorIdx % theme.blocks.length] : null;
+
+            // 2. Crisp 8×8 Recessed Grid & Placed Beveled Blocks
             for (let r = 0; r < GRID; r++) {
                 for (let c = 0; c < GRID; c++) {
                     const cx = BOARD_X + c * CELL;
                     const cy = BOARD_Y + r * CELL;
 
-                    roundRectPath(ctx, cx + 3, cy + 3, CELL - 6, CELL - 6, 7);
+                    // Recessed Tile Slot (Matches image_082bdb.png!)
                     ctx.fillStyle = theme.cellBg;
-                    ctx.fill();
+                    ctx.fillRect(cx + 1, cy + 1, CELL - 2, CELL - 2);
+                    ctx.strokeStyle = theme.cellBorder;
+                    ctx.lineWidth = 1.5;
+                    ctx.strokeRect(cx + 1, cy + 1, CELL - 2, CELL - 2);
 
                     const cell = board[r][c];
                     if (cell) {
                         if (cell.pop < 1) cell.pop = Math.min(1, cell.pop + 0.14);
-                        const s = CELL * (0.85 + 0.15 * cell.pop);
+                        const willClear = clearingRows.has(r) || clearingCols.has(c);
+                        const drawColor = willClear && hoverColor ? hoverColor : theme.blocks[cell.colorIdx % theme.blocks.length];
+                        const s = CELL * (0.86 + 0.14 * cell.pop);
                         const off = (CELL - s) / 2;
-                        drawStyledBlock(ctx, cx + off, cy + off, s, theme.blocks[cell.colorIdx % theme.blocks.length], theme.style, 1);
-                    }
-                }
-            }
 
-            // 3. Ghost Placement Preview + Line-Clear Highlight Glow!
-            if (drag && drag.snap) {
-                const { row, col } = drag.snap;
-                const { rowsToClear, colsToClear } = drag.preview;
-                const pColor = theme.blocks[drag.piece.colorIdx % theme.blocks.length];
-
-                // Highlight Rows & Cols that WILL clear!
-                if (rowsToClear.length > 0 || colsToClear.length > 0) {
-                    ctx.save();
-                    ctx.fillStyle = theme.accent;
-                    ctx.globalAlpha = 0.28 + Math.sin(performance.now() * 0.012) * 0.1;
-                    rowsToClear.forEach(r => roundRectPath(ctx, BOARD_X, BOARD_Y + r * CELL, BOARD_SIZE, CELL, 6) || ctx.fill());
-                    colsToClear.forEach(c => roundRectPath(ctx, BOARD_X + c * CELL, BOARD_Y, CELL, BOARD_SIZE, 6) || ctx.fill());
-                    ctx.restore();
-                }
-
-                // Draw semi-transparent ghost piece snapped to grid
-                const shape = drag.piece.shape;
-                for (let r = 0; r < shape.length; r++) {
-                    for (let c = 0; c < shape[0].length; c++) {
-                        if (shape[r][c]) {
-                            drawStyledBlock(ctx, BOARD_X + (col + c) * CELL, BOARD_Y + (row + r) * CELL, CELL, pColor, theme.style, 0.48);
+                        if (willClear) {
+                            ctx.save();
+                            ctx.shadowColor = drawColor;
+                            ctx.shadowBlur = 14;
+                            drawStyledBlock(ctx, cx + off, cy + off, s, drawColor, theme.style, 1);
+                            ctx.restore();
+                        } else {
+                            drawStyledBlock(ctx, cx + off, cy + off, s, drawColor, theme.style, 1);
                         }
                     }
                 }
             }
 
-            // 4. Line-Clear Flash Beams
+            // 3. Snapped Ghost Piece Preview (with crisp glowing outline like image_082bdb.png!)
+            if (drag && drag.snap) {
+                const { row, col } = drag.snap;
+                const shape = drag.piece.shape;
+                const pColor = theme.blocks[drag.piece.colorIdx % theme.blocks.length];
+
+                for (let r = 0; r < shape.length; r++) {
+                    for (let c = 0; c < shape[0].length; c++) {
+                        if (shape[r][c]) {
+                            const gx = BOARD_X + (col + c) * CELL;
+                            const gy = BOARD_Y + (row + r) * CELL;
+                            drawStyledBlock(ctx, gx, gy, CELL, pColor, theme.style, 0.45);
+                            ctx.strokeStyle = 'rgba(255, 255, 255, 0.78)';
+                            ctx.lineWidth = 2;
+                            ctx.strokeRect(gx + 2, gy + 2, CELL - 4, CELL - 4);
+                        }
+                    }
+                }
+            }
+
+            // 4. Line-Clear Flash Sweeps
             for (let i = clearFlashes.length - 1; i >= 0; i--) {
                 const cf = clearFlashes[i];
                 ctx.save();
                 ctx.globalAlpha = cf.alpha;
                 ctx.fillStyle = '#ffffff';
                 ctx.shadowColor = cf.color;
-                ctx.shadowBlur = 18;
+                ctx.shadowBlur = 20;
                 roundRectPath(ctx, cf.x, cf.y, cf.w, cf.h, 8);
                 ctx.fill();
                 ctx.restore();
-                cf.alpha -= 0.06;
+                cf.alpha -= 0.065;
                 if (cf.alpha <= 0) clearFlashes.splice(i, 1);
             }
 
             // 5. Bottom 3-Piece Dock Tray
-            roundRectPath(ctx, 18, 434, LOGICAL_W - 36, 178, 18);
-            ctx.fillStyle = 'rgba(8, 12, 22, 0.55)';
+            roundRectPath(ctx, 18, 424, LOGICAL_W - 36, 178, 18);
+            ctx.fillStyle = 'rgba(7, 13, 32, 0.5)';
             ctx.fill();
             ctx.lineWidth = 1.5;
             ctx.strokeStyle = 'rgba(255, 255, 255, 0.12)';
@@ -1486,11 +1737,11 @@
             for (let i = 0; i < 3; i++) {
                 const piece = tray[i];
                 if (!piece || (drag && drag.slotIdx === i)) continue;
-                if (piece.scalePop < 1) piece.scalePop = Math.min(1, piece.scalePop + 0.1);
+                if (piece.scalePop < 1) piece.scalePop = Math.min(1, piece.scalePop + 0.11);
 
                 const rows = piece.shape.length;
                 const cols = piece.shape[0].length;
-                const miniCell = Math.min(27, 108 / Math.max(rows, cols)) * piece.scalePop;
+                const miniCell = Math.min(28, 110 / Math.max(rows, cols)) * piece.scalePop;
                 const startX = TRAY_X[i] - (cols * miniCell) / 2;
                 const startY = TRAY_Y - (rows * miniCell) / 2;
                 const pColor = theme.blocks[piece.colorIdx % theme.blocks.length];
@@ -1499,13 +1750,13 @@
                 for (let r = 0; r < rows; r++) {
                     for (let c = 0; c < cols; c++) {
                         if (piece.shape[r][c]) {
-                            drawStyledBlock(ctx, startX + c * miniCell, startY + r * miniCell, miniCell, pColor, theme.style, fits ? 1 : 0.45);
+                            drawStyledBlock(ctx, startX + c * miniCell, startY + r * miniCell, miniCell, pColor, theme.style, fits ? 1 : 0.42);
                         }
                     }
                 }
             }
 
-            // 6. Floating Dragged Piece (Full 1:1 Board Cell Size!)
+            // 6. Floating Dragged Piece (Full 1:1 Scale + Drop Shadow)
             if (drag) {
                 const shape = drag.piece.shape;
                 const rows = shape.length, cols = shape[0].length;
@@ -1516,39 +1767,45 @@
                 ctx.save();
                 ctx.shadowColor = 'rgba(0, 0, 0, 0.55)';
                 ctx.shadowBlur = 18;
-                ctx.shadowOffsetY = 10;
+                ctx.shadowOffsetY = 12;
                 for (let r = 0; r < rows; r++) {
                     for (let c = 0; c < cols; c++) {
                         if (shape[r][c]) {
-                            drawStyledBlock(ctx, fx + c * CELL, fy + r * CELL, CELL, pColor, theme.style, 0.96);
+                            drawStyledBlock(ctx, fx + c * CELL, fy + r * CELL, CELL, pColor, theme.style, 0.98);
                         }
                     }
                 }
                 ctx.restore();
             }
 
-            // 7. Particles & Floating Combo Text
+            // 7. Shatter Shards, Confetti Diamonds & Combo Callouts
             for (let i = particles.length - 1; i >= 0; i--) {
                 const p = particles[i];
-                p.x += p.vx; p.y += p.vy; p.vy += 0.18; p.life -= 0.025;
+                p.x += p.vx; p.y += p.vy; p.vy += 0.22; p.rot += p.vRot; p.life -= 0.024;
                 if (p.life <= 0) { particles.splice(i, 1); continue; }
                 ctx.save();
                 ctx.globalAlpha = p.life;
+                ctx.translate(p.x, p.y);
+                ctx.rotate(p.rot);
                 ctx.fillStyle = p.color;
-                ctx.fillRect(p.x - p.size / 2, p.y - p.size / 2, p.size, p.size);
+                ctx.fillRect(-p.size / 2, -p.size / 2, p.size, p.size);
+                if (p.shape === 'shard') {
+                    ctx.fillStyle = 'rgba(255,255,255,0.4)';
+                    ctx.fillRect(-p.size / 2, -p.size / 2, p.size, p.size * 0.35);
+                }
                 ctx.restore();
             }
 
             for (let i = floatingTexts.length - 1; i >= 0; i--) {
                 const ft = floatingTexts[i];
-                ft.y += ft.vy; ft.life -= 0.018;
+                ft.y += ft.vy; ft.life -= 0.017;
                 if (ft.life <= 0) { floatingTexts.splice(i, 1); continue; }
                 ctx.save();
                 ctx.globalAlpha = Math.min(1, ft.life * 1.4);
-                ctx.font = `800 ${ft.size}px "Space Grotesk", sans-serif`;
+                ctx.font = `700 ${ft.size}px "Fredoka", sans-serif`;
                 ctx.textAlign = 'center';
-                ctx.lineWidth = 4;
-                ctx.strokeStyle = 'rgba(0,0,0,0.85)';
+                ctx.lineWidth = 5;
+                ctx.strokeStyle = 'rgba(6, 12, 32, 0.9)';
                 ctx.strokeText(ft.text, ft.x, ft.y);
                 ctx.fillStyle = ft.color;
                 ctx.fillText(ft.text, ft.x, ft.y);
@@ -1560,7 +1817,7 @@
         }
 
         // =========================================================================
-        // 8. 108-THEME GALLERY MODAL
+        // 9. 108-THEME GALLERY MODAL
         // =========================================================================
         function openThemeGallery() {
             document.getElementById('gallery-modal').style.display = 'flex';
@@ -1570,7 +1827,7 @@
         function closeModal(id) { document.getElementById(id).style.display = 'none'; }
 
         function renderCategoryPills() {
-            const cats = ['ALL', 'Cyber', 'Nature', 'Ocean', 'Cosmic', 'Candy', 'Luxury', 'Retro', 'Dark', 'Art'];
+            const cats = ['ALL', 'Classic', 'Cyber', 'Nature', 'Ocean', 'Cosmic', 'Candy', 'Luxury', 'Retro', 'Dark', 'Art'];
             document.getElementById('cat-pills').innerHTML = cats.map(c => `
                 <button class="cat-pill ${selectedGalleryCat === c ? 'active' : ''}" onclick="setGalleryCat('${c}')">${c}</button>
             `).join('');
@@ -1608,11 +1865,10 @@
             renderThemeGallery();
         }
 
-        // Boot Game
         document.addEventListener('DOMContentLoaded', () => {
             document.getElementById('wallet-coins').innerText = getWallet().toLocaleString();
             document.getElementById('best-ui').innerText = bestScore.toLocaleString();
-            applyTheme(0);
+            applyTheme(0); // Boots into #1 Block Blast Classic!
             restartGame();
             requestAnimationFrame(renderGameFrame);
         });
