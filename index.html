@@ -734,7 +734,7 @@
 
     <div class="controls-bar">
         <div class="search-box">
-            <input type="text" id="search-input" placeholder="Search 26 games (or star ⭐ favorites)..." oninput="filterGames()">
+            <input type="text" id="search-input" placeholder="Search 27 games (or star ⭐ favorites)..." oninput="filterGames()">
             <button class="nav-btn" onclick="spinRandomGame()" title="Pick a random game!">🎲 Random Game</button>
         </div>
         <div class="filter-tags">
@@ -747,7 +747,20 @@
     </div>
 
     <div class="grid" id="games-grid">
-        <a href="lore.html" class="card" data-cat="3D" data-title="Hush They Can Hear 3D Extraction Stealth Raider Customizer Vehicles Bosses Camp Halvorsen">
+        <a href="blockblast.html" class="card" data-cat="PUZZLE" data-title="Block Blast 108 Themes Puzzle Grid Combo Shapes Shifting">
+            <div class="card-top">
+                <span class="icon">🧩</span>
+                <div class="card-top-right">
+                    <span class="badge badge-new">108 THEMES</span>
+                </div>
+            </div>
+            <div>
+                <h3>Block Blast 108</h3>
+                <p>8×8 grid puzzle with 108 dynamic shifting themes</p>
+            </div>
+        </a>
+
+        <a href="lore.html" class="card" data-cat="3D" data-title="Hush They Can Hear 3D Extraction Stealth Raider Customizer Vehicles Bosses Camp Halvorsen The Mother">
             <div class="card-top">
                 <span class="icon">🔇</span>
                 <div class="card-top-right">
@@ -756,7 +769,7 @@
             </div>
             <div>
                 <h3>HUSH: They Can Hear</h3>
-                <p>Acoustic Stealth, Cars, Raider Studio & Bosses</p>
+                <p>3,600m Valley, 5 Cars, The Mother 1M Raid & Co-Op</p>
             </div>
         </a>
 
@@ -786,16 +799,16 @@
             </div>
         </a>
 
-        <a href="space.html" class="card" data-cat="ACTION" data-title="Space Invaders">
+        <a href="space.html" class="card" data-cat="ACTION" data-title="Space Invaders Galactic Defender Vanguard Void Supernova">
             <div class="card-top">
                 <span class="icon">👾</span>
                 <div class="card-top-right">
-                    <span class="badge badge-new">BOSSES</span>
+                    <span class="badge badge-new">BALANCED</span>
                 </div>
             </div>
             <div>
                 <h3>Space Invaders</h3>
-                <p>2P Co-Op & 1M Coin Boss Raids</p>
+                <p>2P Co-Op, More Power-Ups & Cosmic Bosses</p>
             </div>
         </a>
 
@@ -1183,6 +1196,7 @@
 
             <div class="codex-box">
                 <div class="codex-title">Active Hints</div>
+                <div class="hint-item"><span class="hint-tag">NEW</span> Enter <strong>BLOCKBLAST</strong> for a 108-Theme starter drop</div>
                 <div class="hint-item"><span class="hint-tag">DEV</span> Lead developer's name</div>
                 <div class="hint-item"><span class="hint-tag">IDEA</span> Ideaist's name for a permanent coin boost</div>
                 <div class="hint-item"><span class="hint-tag">RAID</span> Enter <strong>HUSH</strong> for Raider Extraction Stash</div>
@@ -1209,10 +1223,18 @@
 
         const PATCH_NOTES = [
             {
-                version: "v2.7 — HUSH: They Can Hear, 11 Hub Themes & Daily Loot Crates",
+                version: "v2.8 — Block Blast 108, HUSH 3,600m Valley & Space Invaders Overhaul",
                 items: [
-                    "<strong>HUSH: They Can Hear (lore.html):</strong> Added full <em>HUSH SUPPLY</em> Lobby, 5-Tab <em>YOUR RAIDER</em> Customizer, Two-Part Sewer Humvee Intro Cutscene, One-Way Sealed Manhole, Camp Halvorsen, Drivable Cars with Engine Telemetry, and Pack Listeners.",
-                    "<strong>Cyber Arcade Hub:</strong> Added <strong>Daily Mystery Crate</strong>, <strong>11 Custom Theme Palettes</strong> (including Midas Gold, Arctic Frost, Blood Moon, Synthwave, Toxic & Noir), <strong>⭐ Game Favorites Pinning</strong>, and <strong>🎲 Random Game Roulette</strong>."
+                    "<strong>NEW GAME — Block Blast 108 (blockblast.html):</strong> Added an 8×8 block puzzle featuring <strong>108 dynamic themes</strong> across 9 collections, 8 distinct block art styles, automatic shifts every 500 points + random combo shifts, and full Coin Wallet sync.",
+                    "<strong>HUSH: They Can Hear (lore.html):</strong> Expanded to a 3,600m valley with 5 vehicle classes, <strong>The Mother Boss Raid</strong> (25,000 Coin entry → 1,000,000 Coin reward), interactive GPS Map, and Port-443 HTTPS multiplayer.",
+                    "<strong>Space Invaders & Shop:</strong> Rebalanced cosmic bosses (Vanguard Destroyer, Void Overlord, Supernova Emperor) with higher power-up drops, plus 11 live themes and High-Roller Vaults in <strong>shop.html</strong>."
+                ]
+            },
+            {
+                version: "v2.7 — 11 Hub Themes, Daily Mystery Crates & Game Favorites",
+                date: "PREVIOUS BUILD",
+                items: [
+                    "<strong>Cyber Arcade Hub:</strong> Added <strong>Daily Mystery Crate</strong>, <strong>11 Custom Theme Palettes</strong>, <strong>⭐ Game Favorites Pinning</strong>, and <strong>🎲 Random Game Roulette</strong>."
                 ]
             }
         ];
@@ -1266,7 +1288,6 @@
                 card.classList.toggle('pinned-card', isFav);
             });
 
-            // Sort pinned cards to the top while keeping original relative order
             cards.sort((a, b) => {
                 const aFav = favs.includes(a.getAttribute('href')) ? 1 : 0;
                 const bFav = favs.includes(b.getAttribute('href')) ? 1 : 0;
@@ -1606,6 +1627,13 @@
         }
 
         const CREATOR_CODES = {
+            'BLOCKBLAST': {
+                name: 'Block Blast 108 Launch Drop',
+                rewardCoins: 10000,
+                unlocks: ['blockblast_vip'],
+                badge: '🧩 Block Master',
+                desc: 'Granted +10,000 Coins & Block Master Badge!'
+            },
             'SHIVNAND': {
                 name: 'Main Developer Vault',
                 rewardCoins: 10000,
