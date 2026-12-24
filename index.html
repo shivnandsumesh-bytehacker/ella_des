@@ -734,7 +734,7 @@
 
     <div class="controls-bar">
         <div class="search-box">
-            <input type="text" id="search-input" placeholder="Search 27 games (or star ⭐ favorites)..." oninput="filterGames()">
+            <input type="text" id="search-input" placeholder="Search 28 games (or star ⭐ favorites)..." oninput="filterGames()">
             <button class="nav-btn" onclick="spinRandomGame()" title="Pick a random game!">🎲 Random Game</button>
         </div>
         <div class="filter-tags">
@@ -747,16 +747,29 @@
     </div>
 
     <div class="grid" id="games-grid">
-        <a href="blockblast.html" class="card" data-cat="PUZZLE" data-title="Block Blast  Themes Puzzle Grid Combo Shapes Shifting">
+        <a href="fisch.html" class="card" data-cat="3D" data-title="Fisch Fishing RPG Islands Rods Bestiary Aurora Mutations Totems Appraiser">
             <div class="card-top">
-                <span class="icon">🧩</span>
+                <span class="icon">🎣</span>
                 <div class="card-top-right">
-                    <span class="badge badge-new"> THEMES</span>
+                    <span class="badge badge-new">NEW RPG</span>
                 </div>
             </div>
             <div>
-                <h3>Block Blast </h3>
-                <p>8×8 grid puzzle with dynamic shifting themes</p>
+                <h3>FISCH</h3>
+                <p>6 Islands, Rods, Aurora Weather & Bestiary</p>
+            </div>
+        </a>
+
+        <a href="blockblast.html" class="card" data-cat="PUZZLE" data-title="Block Blast 108 Themes Puzzle Grid Combo Shapes Shifting">
+            <div class="card-top">
+                <span class="icon">🧩</span>
+                <div class="card-top-right">
+                    <span class="badge badge-new">108 THEMES</span>
+                </div>
+            </div>
+            <div>
+                <h3>Block Blast 108</h3>
+                <p>8×8 grid puzzle with 108 dynamic shifting themes</p>
             </div>
         </a>
 
@@ -1196,7 +1209,8 @@
 
             <div class="codex-box">
                 <div class="codex-title">Active Hints</div>
-                <div class="hint-item"><span class="hint-tag">NEW</span> Enter <strong>BLOCKBLAST</strong> for a Theme starter drop</div>
+                <div class="hint-item"><span class="hint-tag">FISCH</span> Enter <strong>FISCH</strong> for a Master Angler tackle drop</div>
+                <div class="hint-item"><span class="hint-tag">PUZZLE</span> Enter <strong>BLOCKBLAST</strong> for a 108-Theme starter drop</div>
                 <div class="hint-item"><span class="hint-tag">DEV</span> Lead developer's name</div>
                 <div class="hint-item"><span class="hint-tag">IDEA</span> Ideaist's name for a permanent coin boost</div>
                 <div class="hint-item"><span class="hint-tag">RAID</span> Enter <strong>HUSH</strong> for Raider Extraction Stash</div>
@@ -1223,16 +1237,23 @@
 
         const PATCH_NOTES = [
             {
-                version: "v2.8 — Block Blast , HUSH 3,600m Valley & Space Invaders Overhaul",
+                version: "v2.9 — NEW GAME: FISCH RPG, Block Blast 108 Smart Combos",
                 items: [
-                    "<strong>NEW GAME — Block Blast (blockblast.html):</strong> Added an 8×8 block puzzle featuring <strong> dynamic themes</strong> across 9 collections, 8 distinct block art styles, automatic shifts every 500 points + random combo shifts, and full Coin Wallet sync.",
+                    "<strong>NEW GAME — FISCH (fisch.html):</strong> Sail across <strong>6 Islands</strong> (Moosewood to The Depths), upgrade <strong>7 Fishing Rods</strong>, summon <strong>Aurora Borealis (6x Luck)</strong> with Totems, Appraise fish for <strong>11 Mutations</strong>, and complete the 36-species Bestiary.",
+                    "<strong>Block Blast 108 (blockblast.html):</strong> Upgraded to authentic 3D beveled Block Blast visuals and added the <strong>3-Step Smart Combo-Assist Generator</strong>."
+                ]
+            },
+            {
+                version: "v2.8 — Block Blast 108, HUSH 3,600m Valley & Space Invaders Overhaul",
+                date: "PREVIOUS BUILD",
+                items: [
                     "<strong>HUSH: They Can Hear (lore.html):</strong> Expanded to a 3,600m valley with 5 vehicle classes, <strong>The Mother Boss Raid</strong> (25,000 Coin entry → 1,000,000 Coin reward), interactive GPS Map, and Port-443 HTTPS multiplayer.",
                     "<strong>Space Invaders & Shop:</strong> Rebalanced cosmic bosses (Vanguard Destroyer, Void Overlord, Supernova Emperor) with higher power-up drops, plus 11 live themes and High-Roller Vaults in <strong>shop.html</strong>."
                 ]
             },
             {
                 version: "v2.7 — 11 Hub Themes, Daily Mystery Crates & Game Favorites",
-                date: "PREVIOUS BUILD",
+                date: "ARCHIVE",
                 items: [
                     "<strong>Cyber Arcade Hub:</strong> Added <strong>Daily Mystery Crate</strong>, <strong>11 Custom Theme Palettes</strong>, <strong>⭐ Game Favorites Pinning</strong>, and <strong>🎲 Random Game Roulette</strong>."
                 ]
@@ -1627,8 +1648,15 @@
         }
 
         const CREATOR_CODES = {
+            'FISCH': {
+                name: 'Master Angler Tackle Drop',
+                rewardCoins: 12000,
+                unlocks: ['fisch_vip'],
+                badge: '🎣 Master Angler',
+                desc: 'Granted +12,000 Coins & Master Angler Badge!'
+            },
             'BLOCKBLAST': {
-                name: 'Block Blast Launch Drop',
+                name: 'Block Blast 108 Launch Drop',
                 rewardCoins: 10000,
                 unlocks: ['blockblast_vip'],
                 badge: '🧩 Block Master',
