@@ -1,0 +1,1743 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>FISCH • Cyber Arcade Edition</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@600;700&family=Inter:wght@500;600;700;800&family=JetBrains+Mono:wght@600;700;800&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --primary: #38bdf8;
+            --gold: #facc15;
+            --emerald: #34d399;
+            --accent: #f43f5e;
+            --purple: #c084fc;
+            --panel: rgba(9, 16, 30, 0.86);
+            --border: rgba(255, 255, 255, 0.16);
+            --text: #f8fafc;
+            --muted: #94a3b8;
+        }
+
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+            user-select: none;
+            -webkit-user-select: none;
+            -webkit-touch-callout: none;
+        }
+
+        body {
+            background: #060d1a;
+            color: var(--text);
+            font-family: 'Inter', system-ui, sans-serif;
+            width: 100vw;
+            height: 100vh;
+            height: 100dvh;
+            overflow: hidden;
+            position: relative;
+            touch-action: none;
+        }
+
+        #sea-canvas {
+            position: fixed;
+            inset: 0;
+            width: 100vw;
+            height: 100vh;
+            display: block;
+            z-index: 1;
+            cursor: pointer;
+        }
+
+        /* Top HUD */
+        .top-hud {
+            position: fixed;
+            top: 12px;
+            left: 12px;
+            right: 12px;
+            display: flex;
+            justify-content: space-between;
+            align-items: flex-start;
+            gap: 10px;
+            z-index: 10;
+            pointer-events: none;
+            flex-wrap: wrap;
+        }
+
+        .hud-group {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            pointer-events: auto;
+            flex-wrap: wrap;
+        }
+
+        .pill {
+            background: var(--panel);
+            border: 1.5px solid var(--border);
+            color: #fff;
+            padding: 8px 13px;
+            border-radius: 10px;
+            font-family: 'JetBrains Mono', monospace;
+            font-size: 0.76rem;
+            font-weight: 700;
+            backdrop-filter: blur(10px);
+            text-decoration: none;
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+            cursor: pointer;
+            box-shadow: 0 6px 20px rgba(0, 0, 0, 0.4);
+            transition: border-color 0.15s, transform 0.1s;
+        }
+        .pill:hover { border-color: var(--primary); }
+        .pill:active { transform: scale(0.96); }
+
+        .pill.gold { color: var(--gold); border-color: rgba(250, 204, 21, 0.4); }
+        .pill.aurora { border-color: #34d399; color: #6ee7b7; box-shadow: 0 0 18px rgba(52, 211, 153, 0.45); }
+
+        .center-status {
+            background: var(--panel);
+            border: 1.5px solid var(--border);
+            border-radius: 12px;
+            padding: 7px 16px;
+            text-align: center;
+            backdrop-filter: blur(10px);
+            pointer-events: auto;
+            box-shadow: 0 6px 20px rgba(0, 0, 0, 0.4);
+        }
+        .island-title {
+            font-family: 'Fredoka', sans-serif;
+            font-size: 1.05rem;
+            font-weight: 700;
+            letter-spacing: 0.3px;
+        }
+        .weather-sub {
+            font-family: 'JetBrains Mono', monospace;
+            font-size: 0.66rem;
+            color: var(--muted);
+            margin-top: 2px;
+        }
+
+        /* Floating SHAKE Button */
+        #shake-btn {
+            position: fixed;
+            z-index: 18;
+            display: none;
+            background: linear-gradient(180deg, #ffffff 0%, #dbeafe 100%);
+            color: #091124;
+            border: 3px solid var(--primary);
+            border-radius: 50px;
+            padding: 13px 26px;
+            font-family: 'Fredoka', sans-serif;
+            font-size: 1.15rem;
+            font-weight: 700;
+            letter-spacing: 1px;
+            cursor: pointer;
+            box-shadow: 0 0 26px rgba(56, 189, 248, 0.7), 0 6px 0 #0284c7;
+            transform: translate(-50%, -50%);
+            animation: pulseShake 0.45s infinite alternate;
+        }
+        #shake-btn:active {
+            transform: translate(-50%, -45%) scale(0.92);
+        }
+        @keyframes pulseShake {
+            from { transform: translate(-50%, -50%) scale(1); }
+            to { transform: translate(-50%, -50%) scale(1.08); }
+        }
+
+        /* Cast Power Meter (Shown while holding to cast) */
+        #cast-meter-wrap {
+            position: fixed;
+            bottom: 135px;
+            left: 50%;
+            transform: translateX(-50%);
+            z-index: 15;
+            display: none;
+            flex-direction: column;
+            align-items: center;
+            gap: 6px;
+            pointer-events: none;
+        }
+        .cast-bar-outer {
+            width: 240px;
+            height: 20px;
+            background: rgba(6, 12, 24, 0.92);
+            border: 2px solid #fff;
+            border-radius: 10px;
+            position: relative;
+            overflow: hidden;
+            box-shadow: 0 6px 20px rgba(0, 0, 0, 0.6);
+        }
+        .cast-perfect-zone {
+            position: absolute;
+            right: 8%;
+            width: 18%;
+            top: 0;
+            bottom: 0;
+            background: rgba(52, 211, 153, 0.38);
+            border-left: 2px solid #34d399;
+            border-right: 2px solid #34d399;
+        }
+        #cast-fill {
+            height: 100%;
+            width: 0%;
+            background: linear-gradient(90deg, #38bdf8, #facc15, #34d399);
+        }
+
+        /* Iconic FISCH Horizontal Balance-Bar Reel Mini-Game */
+        #reel-ui {
+            position: fixed;
+            bottom: 108px;
+            left: 50%;
+            transform: translateX(-50%);
+            width: min(490px, 92vw);
+            background: rgba(7, 13, 26, 0.92);
+            border: 2px solid rgba(255, 255, 255, 0.25);
+            border-radius: 16px;
+            padding: 14px 16px;
+            z-index: 20;
+            display: none;
+            backdrop-filter: blur(10px);
+            box-shadow: 0 14px 40px rgba(0, 0, 0, 0.75);
+            pointer-events: none;
+        }
+        .reel-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            font-family: 'JetBrains Mono', monospace;
+            font-size: 0.72rem;
+            margin-bottom: 10px;
+        }
+        .reel-track {
+            width: 100%;
+            height: 36px;
+            background: #0f172a;
+            border: 2px solid #334155;
+            border-radius: 10px;
+            position: relative;
+            overflow: hidden;
+            margin-bottom: 10px;
+        }
+        #reel-control-bar {
+            position: absolute;
+            top: 2px;
+            bottom: 2px;
+            left: 35%;
+            width: 24%;
+            background: rgba(255, 255, 255, 0.88);
+            border: 2px solid #fff;
+            border-radius: 7px;
+            box-shadow: 0 0 14px rgba(255, 255, 255, 0.55);
+            transition: background 0.1s;
+        }
+        #reel-control-bar.catching {
+            background: rgba(52, 211, 153, 0.92);
+            border-color: #a7f3d0;
+            box-shadow: 0 0 18px rgba(52, 211, 153, 0.8);
+        }
+        #reel-fish-marker {
+            position: absolute;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            width: 12px;
+            height: 28px;
+            background: #0f172a;
+            border: 2px solid #facc15;
+            border-radius: 6px;
+            box-shadow: 0 0 10px #facc15;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 0.9rem;
+        }
+        .reel-progress-bg {
+            width: 100%;
+            height: 11px;
+            background: #0b1120;
+            border: 1px solid #334155;
+            border-radius: 6px;
+            overflow: hidden;
+        }
+        #reel-progress-fill {
+            height: 100%;
+            width: 30%;
+            background: linear-gradient(90deg, #38bdf8, #34d399);
+            transition: width 0.04s linear;
+        }
+
+        /* Catch Banner Popup */
+        #catch-banner {
+            position: fixed;
+            top: 86px;
+            left: 50%;
+            transform: translateX(-50%) scale(0.85);
+            background: rgba(8, 14, 28, 0.95);
+            border: 2px solid var(--gold);
+            border-radius: 16px;
+            padding: 14px 24px;
+            text-align: center;
+            z-index: 25;
+            opacity: 0;
+            pointer-events: none;
+            transition: all 0.28s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+            box-shadow: 0 18px 44px rgba(0, 0, 0, 0.75);
+            min-width: 280px;
+        }
+        #catch-banner.show {
+            opacity: 1;
+            transform: translateX(-50%) scale(1);
+        }
+
+        /* Center Hint Prompt */
+        #main-hint {
+            position: fixed;
+            bottom: 92px;
+            left: 50%;
+            transform: translateX(-50%);
+            background: rgba(8, 14, 28, 0.8);
+            border: 1px solid rgba(255, 255, 255, 0.2);
+            padding: 7px 18px;
+            border-radius: 20px;
+            font-family: 'JetBrains Mono', monospace;
+            font-size: 0.74rem;
+            font-weight: 700;
+            color: #e2e8f0;
+            z-index: 12;
+            pointer-events: none;
+            white-space: nowrap;
+        }
+
+        /* Bottom Action Dock */
+        .bottom-dock {
+            position: fixed;
+            bottom: 14px;
+            left: 50%;
+            transform: translateX(-50%);
+            display: flex;
+            gap: 8px;
+            z-index: 15;
+            background: var(--panel);
+            border: 1.5px solid var(--border);
+            border-radius: 16px;
+            padding: 8px 10px;
+            backdrop-filter: blur(12px);
+            box-shadow: 0 10px 32px rgba(0, 0, 0, 0.65);
+            max-width: 96vw;
+            overflow-x: auto;
+        }
+
+        .dock-btn {
+            background: rgba(255, 255, 255, 0.06);
+            border: 1.5px solid rgba(255, 255, 255, 0.12);
+            color: #fff;
+            border-radius: 11px;
+            padding: 8px 14px;
+            font-family: 'Fredoka', sans-serif;
+            font-size: 0.86rem;
+            font-weight: 600;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            gap: 6px;
+            white-space: nowrap;
+            transition: all 0.15s;
+        }
+        .dock-btn:hover { border-color: var(--primary); background: rgba(56, 189, 248, 0.15); }
+        .dock-btn.cast-cta {
+            background: linear-gradient(180deg, #38bdf8, #0284c7);
+            border-color: #7dd3fc;
+            color: #031120;
+            font-weight: 700;
+        }
+
+        /* Modals */
+        .modal {
+            position: fixed;
+            inset: 0;
+            background: rgba(4, 8, 18, 0.84);
+            backdrop-filter: blur(8px);
+            display: none;
+            align-items: center;
+            justify-content: center;
+            padding: 16px;
+            z-index: 50;
+        }
+        .modal-card {
+            background: #0c1426;
+            border: 1.5px solid var(--primary);
+            border-radius: 16px;
+            padding: 20px;
+            width: min(680px, 96vw);
+            max-height: 86vh;
+            display: flex;
+            flex-direction: column;
+            box-shadow: 0 24px 60px rgba(0, 0, 0, 0.8);
+        }
+        .modal-head {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding-bottom: 12px;
+            border-bottom: 1px solid rgba(255, 255, 255, 0.12);
+            margin-bottom: 12px;
+        }
+        .modal-head h2 {
+            font-family: 'Fredoka', sans-serif;
+            font-size: 1.35rem;
+        }
+        .modal-tabs {
+            display: flex;
+            gap: 6px;
+            margin-bottom: 12px;
+            flex-wrap: wrap;
+        }
+        .m-tab {
+            background: #141f38;
+            border: 1px solid #263861;
+            color: var(--muted);
+            padding: 7px 14px;
+            border-radius: 8px;
+            font-family: 'JetBrains Mono', monospace;
+            font-size: 0.72rem;
+            font-weight: 700;
+            cursor: pointer;
+        }
+        .m-tab.active { background: var(--primary); color: #03101e; border-color: var(--primary); }
+
+        .modal-scroll {
+            overflow-y: auto;
+            flex: 1;
+            padding-right: 4px;
+        }
+        .card-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(195px, 1fr));
+            gap: 10px;
+        }
+        .item-card {
+            background: #080f1f;
+            border: 1.5px solid #1e2d4d;
+            border-radius: 12px;
+            padding: 12px;
+            display: flex;
+            flex-direction: column;
+            justify-content: space-between;
+            gap: 8px;
+        }
+        .item-card.equipped { border-color: var(--emerald); background: rgba(52, 211, 153, 0.08); }
+        .item-title { font-family: 'Fredoka', sans-serif; font-size: 0.96rem; color: #fff; }
+        .item-desc { font-size: 0.72rem; color: var(--muted); line-height: 1.4; }
+        .stat-chips {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 4px;
+            font-family: 'JetBrains Mono', monospace;
+            font-size: 0.6rem;
+        }
+        .chip {
+            background: #13203b;
+            color: #cbd5e1;
+            padding: 2px 6px;
+            border-radius: 4px;
+        }
+        .action-btn {
+            background: var(--primary);
+            color: #03101e;
+            border: none;
+            border-radius: 8px;
+            padding: 8px 10px;
+            font-family: 'JetBrains Mono', monospace;
+            font-size: 0.72rem;
+            font-weight: 800;
+            cursor: pointer;
+            width: 100%;
+        }
+        .action-btn:disabled { opacity: 0.45; cursor: not-allowed; }
+        .action-btn.emerald { background: var(--emerald); }
+        .action-btn.gold { background: var(--gold); }
+        .action-btn.subtle { background: #1e293b; color: #fff; }
+
+        .fish-row {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            background: #080f1f;
+            border: 1.5px solid #1e2d4d;
+            border-radius: 10px;
+            padding: 10px 12px;
+            margin-bottom: 8px;
+            gap: 10px;
+            flex-wrap: wrap;
+        }
+    </style>
+</head>
+<body>
+
+    <canvas id="sea-canvas"></canvas>
+
+    <!-- Top HUD -->
+    <div class="top-hud">
+        <div class="hud-group">
+            <a href="index.html" class="pill">← Hub</a>
+            <div class="pill" id="rod-hud-pill" onclick="openShopModal('rods')">🎣 Flimsy Rod</div>
+            <div class="pill" id="bait-hud-pill" onclick="openShopModal('bait')">🪱 Bait: None</div>
+        </div>
+
+        <div class="center-status">
+            <div class="island-title" id="island-hud-title">🏝️ Moosewood</div>
+            <div class="weather-sub" id="weather-hud-sub">☀️ DAY • CLEAR • 1.0x LUCK</div>
+        </div>
+
+        <div class="hud-group">
+            <div class="pill" id="level-hud-pill">⭐ Lv.1</div>
+            <div class="pill gold">🪙 <span id="coins-hud">0</span></div>
+        </div>
+    </div>
+
+    <!-- Floating Shake Button -->
+    <button id="shake-btn" onpointerdown="handleShakeTap(event)">⚡ SHAKE!</button>
+
+    <!-- Cast Charge Meter -->
+    <div id="cast-meter-wrap">
+        <div style="font-family:'Fredoka',sans-serif; font-size:0.85rem; text-shadow:0 2px 4px #000;">RELEASE ON GREEN FOR PERFECT CAST!</div>
+        <div class="cast-bar-outer">
+            <div class="cast-perfect-zone"></div>
+            <div id="cast-fill"></div>
+        </div>
+    </div>
+
+    <!-- Iconic FISCH Reel Balance Mini-Game -->
+    <div id="reel-ui">
+        <div class="reel-header">
+            <span id="reel-fish-hint" style="color:var(--gold); font-weight:800;">🐟 HOLDING LINE...</span>
+            <span id="reel-speed-mod" style="color:#94a3b8;">HOLD = RIGHT | RELEASE = LEFT</span>
+        </div>
+        <div class="reel-track">
+            <div id="reel-control-bar"></div>
+            <div id="reel-fish-marker">🐟</div>
+        </div>
+        <div class="reel-progress-bg">
+            <div id="reel-progress-fill"></div>
+        </div>
+    </div>
+
+    <!-- Catch Banner -->
+    <div id="catch-banner">
+        <div id="cb-rarity" style="font-family:'JetBrains Mono',monospace; font-size:0.68rem; font-weight:800; letter-spacing:1.2px;">LEGENDARY CATCH!</div>
+        <div id="cb-name" style="font-family:'Fredoka',sans-serif; font-size:1.45rem; margin:2px 0;">✨ Shiny Great White Shark</div>
+        <div id="cb-meta" style="font-family:'JetBrains Mono',monospace; font-size:0.78rem; color:var(--gold);">142.5 kg • Worth 1,850 Coins</div>
+    </div>
+
+    <!-- Bottom Prompt -->
+    <div id="main-hint">Hold Click / Touch / [SPACE] anywhere on the water to Cast!</div>
+
+    <!-- Bottom Action Dock -->
+    <div class="bottom-dock">
+        <button class="dock-btn cast-cta" id="dock-cast-btn" onpointerdown="startCastInput(event)" onpointerup="endCastInput(event)">🎣 Hold to Cast</button>
+        <button class="dock-btn" onclick="openIslandsModal()">⛵ Islands</button>
+        <button class="dock-btn" onclick="openShopModal('rods')">🏪 Shop & Totems</button>
+        <button class="dock-btn" onclick="openBagModal()">🎒 Bag (<span id="bag-count-ui">0</span>)</button>
+        <button class="dock-btn" onclick="openBestiaryModal()">📖 Bestiary (<span id="bestiary-count-ui">0/36</span>)</button>
+    </div>
+
+    <!-- Islands Modal -->
+    <div id="islands-modal" class="modal">
+        <div class="modal-card">
+            <div class="modal-head">
+                <h2>⛵ Sail to an Island</h2>
+                <button class="pill" onclick="closeModal('islands-modal')">✕</button>
+            </div>
+            <div class="modal-scroll">
+                <div class="card-grid" id="islands-grid"></div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Shop Modal (Rods, Bait, Totems) -->
+    <div id="shop-modal" class="modal">
+        <div class="modal-card">
+            <div class="modal-head">
+                <h2>🏪 Moosewood Tackle & Totems</h2>
+                <button class="pill" onclick="closeModal('shop-modal')">✕</button>
+            </div>
+            <div class="modal-tabs">
+                <button class="m-tab active" id="stab-rods" onclick="setShopTab('rods')">🎣 Fishing Rods</button>
+                <button class="m-tab" id="stab-bait" onclick="setShopTab('bait')">🪱 Bait Crates</button>
+                <button class="m-tab" id="stab-totems" onclick="setShopTab('totems')">🗿 Weather Totems</button>
+            </div>
+            <div class="modal-scroll">
+                <div class="card-grid" id="shop-grid"></div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Bag, Merchant & Appraiser Modal -->
+    <div id="bag-modal" class="modal">
+        <div class="modal-card">
+            <div class="modal-head">
+                <div>
+                    <h2>🎒 Fish Bag • Merchant & Appraiser</h2>
+                    <div style="font-family:'JetBrains Mono',monospace; font-size:0.66rem; color:var(--muted);">
+                        Lock (🔒) rare fish so you don't sell them, or Appraise to gamble for Giant/Shiny/Mythical mutations!
+                    </div>
+                </div>
+                <button class="pill" onclick="closeModal('bag-modal')">✕</button>
+            </div>
+            <div style="display:flex; justify-content:space-between; align-items:center; gap:10px; margin-bottom:12px; flex-wrap:wrap;">
+                <div style="font-family:'JetBrains Mono',monospace; font-size:0.8rem; color:var(--gold);" id="bag-total-val">Unlocked Value: 0 Coins</div>
+                <button class="action-btn emerald" style="width:auto; padding:9px 18px;" onclick="sellAllUnlockedFish()">💰 SELL ALL UNLOCKED</button>
+            </div>
+            <div class="modal-scroll" id="bag-list"></div>
+        </div>
+    </div>
+
+    <!-- Bestiary Modal -->
+    <div id="bestiary-modal" class="modal">
+        <div class="modal-card">
+            <div class="modal-head">
+                <div>
+                    <h2>📖 Fisch Bestiary</h2>
+                    <div style="font-family:'JetBrains Mono',monospace; font-size:0.68rem; color:var(--emerald);" id="bestiary-progress-text">0 / 36 Species Discovered (0%)</div>
+                </div>
+                <button class="pill" onclick="closeModal('bestiary-modal')">✕</button>
+            </div>
+            <div class="modal-tabs" id="bestiary-tabs"></div>
+            <div class="modal-scroll">
+                <div class="card-grid" id="bestiary-grid"></div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // =========================================================================
+        // 1. AUDIO SYNTHESIZER (SPLASH, BOBBER PLOP, SHAKE, REEL & RARE FANFARE)
+        // =========================================================================
+        let audioCtx = null;
+        function getAudio() {
+            if (!audioCtx) audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+            if (audioCtx && audioCtx.state === 'suspended') audioCtx.resume();
+            return audioCtx;
+        }
+
+        function playSfx(type) {
+            try {
+                const ctx = getAudio();
+                if (!ctx) return;
+                const t = ctx.currentTime;
+                if (type === 'cast') {
+                    const o = ctx.createOscillator(), g = ctx.createGain();
+                    o.type = 'sine'; o.frequency.setValueAtTime(220, t); o.frequency.exponentialRampToValueAtTime(520, t + 0.14);
+                    g.gain.setValueAtTime(0.14, t); g.gain.exponentialRampToValueAtTime(0.001, t + 0.16);
+                    o.connect(g); g.connect(ctx.destination); o.start(t); o.stop(t + 0.16);
+                } else if (type === 'plop') {
+                    const o = ctx.createOscillator(), g = ctx.createGain();
+                    o.type = 'sine'; o.frequency.setValueAtTime(340, t); o.frequency.exponentialRampToValueAtTime(140, t + 0.08);
+                    o.frequency.exponentialRampToValueAtTime(480, t + 0.14);
+                    g.gain.setValueAtTime(0.18, t); g.gain.exponentialRampToValueAtTime(0.001, t + 0.16);
+                    o.connect(g); g.connect(ctx.destination); o.start(t); o.stop(t + 0.16);
+                } else if (type === 'shake') {
+                    const o = ctx.createOscillator(), g = ctx.createGain();
+                    o.type = 'triangle'; o.frequency.setValueAtTime(520, t); o.frequency.exponentialRampToValueAtTime(760, t + 0.06);
+                    g.gain.setValueAtTime(0.12, t); g.gain.exponentialRampToValueAtTime(0.001, t + 0.07);
+                    o.connect(g); g.connect(ctx.destination); o.start(t); o.stop(t + 0.07);
+                } else if (type === 'bite') {
+                    [620, 880].forEach((f, i) => {
+                        const o = ctx.createOscillator(), g = ctx.createGain();
+                        o.type = 'triangle'; o.frequency.setValueAtTime(f, t + i * 0.07);
+                        g.gain.setValueAtTime(0.2, t + i * 0.07); g.gain.exponentialRampToValueAtTime(0.001, t + i * 0.07 + 0.16);
+                        o.connect(g); g.connect(ctx.destination); o.start(t + i * 0.07); o.stop(t + i * 0.07 + 0.16);
+                    });
+                } else if (type === 'catch') {
+                    [523.25, 659.25, 783.99, 1046.5].forEach((f, i) => {
+                        const o = ctx.createOscillator(), g = ctx.createGain();
+                        o.type = 'triangle'; o.frequency.setValueAtTime(f, t + i * 0.06);
+                        g.gain.setValueAtTime(0.16, t + i * 0.06); g.gain.exponentialRampToValueAtTime(0.001, t + i * 0.06 + 0.28);
+                        o.connect(g); g.connect(ctx.destination); o.start(t + i * 0.06); o.stop(t + i * 0.06 + 0.28);
+                    });
+                } else if (type === 'mythic') {
+                    [523.25, 659.25, 783.99, 987.77, 1046.5, 1318.5].forEach((f, i) => {
+                        const o = ctx.createOscillator(), g = ctx.createGain();
+                        o.type = 'sine'; o.frequency.setValueAtTime(f, t + i * 0.065);
+                        g.gain.setValueAtTime(0.2, t + i * 0.065); g.gain.exponentialRampToValueAtTime(0.001, t + i * 0.065 + 0.45);
+                        o.connect(g); g.connect(ctx.destination); o.start(t + i * 0.065); o.stop(t + i * 0.065 + 0.45);
+                    });
+                } else if (type === 'snap') {
+                    const o = ctx.createOscillator(), g = ctx.createGain();
+                    o.type = 'sawtooth'; o.frequency.setValueAtTime(220, t); o.frequency.exponentialRampToValueAtTime(75, t + 0.26);
+                    g.gain.setValueAtTime(0.18, t); g.gain.exponentialRampToValueAtTime(0.001, t + 0.28);
+                    o.connect(g); g.connect(ctx.destination); o.start(t); o.stop(t + 0.28);
+                }
+            } catch (e) {}
+        }
+
+        // =========================================================================
+        // 2. FISCH CATALOG: 6 ISLANDS, 36 SPECIES, 7 RODS, 6 BAITS & 11 MUTATIONS
+        // =========================================================================
+        const RARITIES = {
+            Common:    { color: '#cbd5e1', weight: 46, diff: 0.75, progSpeed: 1.0,  xp: 12 },
+            Uncommon:  { color: '#4ade80', weight: 28, diff: 0.95, progSpeed: 0.95, xp: 24 },
+            Rare:      { color: '#38bdf8', weight: 15, diff: 1.25, progSpeed: 0.85, xp: 50 },
+            Legendary: { color: '#facc15', weight: 7.2, diff: 1.55, progSpeed: 0.72, xp: 110 },
+            Mythical:  { color: '#c084fc', weight: 3.0, diff: 1.85, progSpeed: 0.60, xp: 240 },
+            Exotic:    { color: '#f43f5e', weight: 0.8, diff: 2.15, progSpeed: 0.50, xp: 550 }
+        };
+
+        const ISLANDS = [
+            { id: 'moosewood', name: 'Moosewood', icon: '🏝️', cost: 0, desc: 'Peaceful starter docks with calm waters & lighthouse.', waterHex: '#0c4a6e', skyDay: ['#38bdf8', '#0284c7'], landHex: '#15803d', theme: 'forest' },
+            { id: 'roslit', name: 'Roslit Bay', icon: '🌋', cost: 600, desc: 'Coral reefs & an active volcano teeming with fiery fish.', waterHex: '#0e7490', skyDay: ['#fb923c', '#0369a1'], landHex: '#4d7c0f', theme: 'volcano' },
+            { id: 'snowcap', name: 'Snowcap Island', icon: '❄️', cost: 1500, desc: 'Sub-zero glaciers, falling snow & frozen deep-sea giants.', waterHex: '#1e3a8a', skyDay: ['#93c5fd', '#1d4ed8'], landHex: '#e2e8f0', theme: 'snow' },
+            { id: 'terrapin', name: 'Terrapin Island', icon: '🐢', cost: 2800, desc: 'Misty turtle-shaped isle rich with massive sea monsters.', waterHex: '#115e59', skyDay: ['#5eead4', '#0f766e'], landHex: '#166534', theme: 'terrapin' },
+            { id: 'sunstone', name: 'Sunstone Island', icon: '☀️', cost: 5000, desc: 'Golden sandstone cliffs hiding sunlit mythical catches.', waterHex: '#0369a1', skyDay: ['#fde047', '#0284c7'], landHex: '#ca8a04', theme: 'sunstone' },
+            { id: 'depths', name: 'The Depths', icon: '🌀', cost: 12000, desc: 'Abyssal whirlpool cavern with glowing bioluminescent Exotics.', waterHex: '#2e1065', skyDay: ['#581c87', '#1e1b4b'], landHex: '#3b0764', theme: 'depths' }
+        ];
+
+        const FISH_DB = [
+            // Moosewood
+            { id: 'anchovy', island: 'moosewood', name: 'Anchovy', icon: '🐟', rarity: 'Common', minW: 0.2, maxW: 1.5, val: 25 },
+            { id: 'trout', island: 'moosewood', name: 'Trout', icon: '🐟', rarity: 'Common', minW: 1.0, maxW: 5.0, val: 55 },
+            { id: 'red_snapper', island: 'moosewood', name: 'Red Snapper', icon: '🐠', rarity: 'Uncommon', minW: 2.5, maxW: 9.0, val: 110 },
+            { id: 'pike', island: 'moosewood', name: 'Northern Pike', icon: '🐟', rarity: 'Rare', minW: 5.0, maxW: 18.0, val: 240 },
+            { id: 'whaleshark', island: 'moosewood', name: 'Whale Shark', icon: '🦈', rarity: 'Legendary', minW: 120, maxW: 480, val: 950 },
+            { id: 'megalodon', island: 'moosewood', name: 'Ancient Megalodon', icon: '🦈', rarity: 'Exotic', minW: 600, maxW: 1800, val: 4800 },
+
+            // Roslit Bay
+            { id: 'clownfish', island: 'roslit', name: 'Clownfish', icon: '🐠', rarity: 'Common', minW: 0.3, maxW: 1.2, val: 45 },
+            { id: 'pufferfish', island: 'roslit', name: 'Pufferfish', icon: '🐡', rarity: 'Uncommon', minW: 1.5, maxW: 6.0, val: 135 },
+            { id: 'obsidian_salmon', island: 'roslit', name: 'Obsidian Salmon', icon: '🔥', rarity: 'Rare', minW: 4.0, maxW: 14.0, val: 310 },
+            { id: 'manta_ray', island: 'roslit', name: 'Manta Ray', icon: '🪸', rarity: 'Legendary', minW: 45, maxW: 160, val: 1150 },
+            { id: 'volcanic_eel', island: 'roslit', name: 'Magma Leviathan', icon: '🐉', rarity: 'Mythical', minW: 85, maxW: 260, val: 2600 },
+            { id: 'solar_kraken', island: 'roslit', name: 'Ember Kraken', icon: '🦑', rarity: 'Exotic', minW: 320, maxW: 950, val: 6200 },
+
+            // Snowcap Island
+            { id: 'arctic_cod', island: 'snowcap', name: 'Arctic Cod', icon: '🐟', rarity: 'Common', minW: 1.0, maxW: 6.0, val: 70 },
+            { id: 'glacier_pike', island: 'snowcap', name: 'Glacier Pike', icon: '❄️', rarity: 'Uncommon', minW: 4.0, maxW: 15.0, val: 190 },
+            { id: 'frost_carp', island: 'snowcap', name: 'Rime Carp', icon: '🐟', rarity: 'Rare', minW: 6.0, maxW: 22.0, val: 420 },
+            { id: 'colossal_squid', island: 'snowcap', name: 'Colossal Squid', icon: '🦑', rarity: 'Legendary', minW: 90, maxW: 320, val: 1500 },
+            { id: 'frost_whale', island: 'snowcap', name: 'Glacial Beluga', icon: '🐋', rarity: 'Mythical', minW: 220, maxW: 650, val: 3200 },
+            { id: 'aurora_narwhal', island: 'snowcap', name: 'Aurora Narwhal', icon: '🦄', rarity: 'Exotic', minW: 180, maxW: 520, val: 7500 },
+
+            // Terrapin Island
+            { id: 'mud_carp', island: 'terrapin', name: 'Olm Salamander', icon: '🦎', rarity: 'Common', minW: 0.8, maxW: 3.5, val: 95 },
+            { id: 'chinook', island: 'terrapin', name: 'Chinook Salmon', icon: '🐟', rarity: 'Uncommon', minW: 5.0, maxW: 18.0, val: 240 },
+            { id: 'alligator_gar', island: 'terrapin', name: 'Alligator Gar', icon: '🐊', rarity: 'Rare', minW: 18.0, maxW: 65.0, val: 580 },
+            { id: 'sea_turtle', island: 'terrapin', name: 'Ancient Terrapin', icon: '🐢', rarity: 'Legendary', minW: 60, maxW: 210, val: 1900 },
+            { id: 'golden_sea_pearl', island: 'terrapin', name: 'Golden Sea Pearl', icon: '🦪', rarity: 'Mythical', minW: 2.0, maxW: 9.0, val: 3800 },
+            { id: 'nessie', island: 'terrapin', name: 'Loch Nessie', icon: '🦕', rarity: 'Exotic', minW: 450, maxW: 1400, val: 9200 },
+
+            // Sunstone Island
+            { id: 'sweetfish', island: 'sunstone', name: 'Sun Sweetfish', icon: '🐠', rarity: 'Common', minW: 0.5, maxW: 2.4, val: 120 },
+            { id: 'sunfish', island: 'sunstone', name: 'Ocean Sunfish', icon: '☀️', rarity: 'Uncommon', minW: 25, maxW: 90, val: 320 },
+            { id: 'golden_dorado', island: 'sunstone', name: 'Golden Dorado', icon: '🐠', rarity: 'Rare', minW: 8.0, maxW: 28.0, val: 760 },
+            { id: 'crown_marlin', island: 'sunstone', name: 'Sunlit Marlin', icon: '🐟', rarity: 'Legendary', minW: 70, maxW: 240, val: 2400 },
+            { id: 'phoenix_koi', island: 'sunstone', name: 'Solar Phoenix Koi', icon: '🔥', rarity: 'Mythical', minW: 14, maxW: 48, val: 4800 },
+            { id: 'helios_serpent', island: 'sunstone', name: 'Helios Sea Dragon', icon: '🐉', rarity: 'Exotic', minW: 380, maxW: 1100, val: 12500 },
+
+            // The Depths
+            { id: 'goblin_shark', island: 'depths', name: 'Goblin Shark', icon: '🦈', rarity: 'Common', minW: 20, maxW: 75, val: 240 },
+            { id: 'lantern_fish', island: 'depths', name: 'Abyssal Angler', icon: '🐡', rarity: 'Uncommon', minW: 6, maxW: 24, val: 520 },
+            { id: 'nautilus', island: 'depths', name: 'Void Nautilus', icon: '🐚', rarity: 'Rare', minW: 12, maxW: 40, val: 1200 },
+            { id: 'barbed_shark', island: 'depths', name: 'Isonade', icon: '🦈', rarity: 'Legendary', minW: 160, maxW: 540, val: 3600 },
+            { id: 'ancient_serpent', island: 'depths', name: 'Ancient Depth Serpent', icon: '🐍', rarity: 'Mythical', minW: 290, maxW: 880, val: 7500 },
+            { id: 'eternal_frostwhale', island: 'depths', name: 'Cthulhu Leviathan', icon: '🐙', rarity: 'Exotic', minW: 900, maxW: 2800, val: 22000 }
+        ];
+
+        const RODS = [
+            { id: 'flimsy', name: 'Flimsy Rod', cost: 0, luck: 0, lure: 0, control: 0.04, resilience: 0.05, color: '#a16207', desc: 'Your trusty wooden starter rod.' },
+            { id: 'carbon', name: 'Carbon Rod', cost: 500, luck: 25, lure: 15, control: 0.09, resilience: 0.12, color: '#475569', desc: 'Lightweight carbon fiber for smoother reels.' },
+            { id: 'steady', name: 'Steady Rod', cost: 2000, luck: 35, lure: 10, control: 0.22, resilience: 0.35, color: '#38bdf8', desc: 'HUGE control bar! Makes big fish super easy to reel.' },
+            { id: 'nocturnal', name: 'Nocturnal Rod', cost: 4500, luck: 70, lure: 25, control: 0.14, resilience: 0.25, color: '#6366f1', desc: 'Great night-bonus luck and fast lures.' },
+            { id: 'aurora', name: 'Aurora Rod', cost: 10000, luck: 110, lure: 40, control: 0.18, resilience: 0.32, color: '#34d399', desc: '15% chance to turn any catch into an Aurora (6.5x) fish!' },
+            { id: 'trident', name: 'Trident Rod', cost: 25000, luck: 150, lure: 55, control: 0.16, resilience: 0.38, color: '#facc15', desc: '30% chance to imbue Atlantean (3x) & rapid reel progress!' },
+            { id: 'depths', name: 'Rod of the Depths', cost: 65000, luck: 210, lure: 75, control: 0.26, resilience: 0.50, color: '#f43f5e', desc: 'Endgame relic: massive control bar & ghost catch bonus!' }
+        ];
+
+        const BAITS = [
+            { id: 'none', name: 'No Bait', cost: 0, qty: 0, luck: 0, lure: 0, resilience: 0, desc: 'Just a bare hook.' },
+            { id: 'worm', name: 'Worm Pack (x10)', cost: 120, qty: 10, luck: 15, lure: 15, resilience: 0, desc: 'Cheap everyday bait that speeds up bites.' },
+            { id: 'coral', name: 'Coral Bait (x10)', cost: 350, qty: 10, luck: 25, lure: 20, resilience: 0.22, desc: 'Calms wild fish during the reel mini-game.' },
+            { id: 'squid', name: 'Deep Squid (x8)', cost: 650, qty: 8, luck: 55, lure: 25, resilience: 0.10, desc: 'Attracts Rare & Legendary predators.' },
+            { id: 'algae', name: 'Weird Algae (x6)', cost: 1200, qty: 6, luck: 140, lure: -5, resilience: 0.05, desc: 'Huge Luck surge for Mythical hunting.' },
+            { id: 'truffle', name: 'Truffle Worm (x5)', cost: 2800, qty: 5, luck: 260, lure: 35, resilience: 0.18, desc: 'Apex bait for Exotics & Megalodons!' }
+        ];
+
+        const MUTATIONS = [
+            { name: 'Shiny', mult: 1.85, color: '#fef08a', chance: 0.09 },
+            { name: 'Sparkling', mult: 1.85, color: '#bae6fd', chance: 0.08 },
+            { name: 'Glossy', mult: 1.6, color: '#f9a8d4', chance: 0.09 },
+            { name: 'Frozen', mult: 1.7, color: '#7dd3fc', chance: 0.07 },
+            { name: 'Electric', mult: 2.1, color: '#fde047', chance: 0.05 },
+            { name: 'Midas', mult: 2.5, color: '#facc15', chance: 0.04 },
+            { name: 'Atlantean', mult: 3.0, color: '#38bdf8', chance: 0.03 },
+            { name: 'Abyssal', mult: 3.5, color: '#a855f7', chance: 0.025 },
+            { name: 'Mythical', mult: 4.5, color: '#f43f5e', chance: 0.015 },
+            { name: 'Aurora', mult: 6.5, color: '#34d399', chance: 0.01 },
+            { name: 'Giant', mult: 2.2, color: '#fb923c', chance: 0.06 }
+        ];
+
+        // =========================================================================
+        // 3. PERSISTENT SAVE STATE & HUB COIN SYNC
+        // =========================================================================
+        function loadSave() {
+            try {
+                const raw = JSON.parse(localStorage.getItem('fisch_arcade_save'));
+                if (raw) return raw;
+            } catch (e) {}
+            return {
+                island: 'moosewood',
+                unlockedIslands: ['moosewood'],
+                rod: 'flimsy',
+                ownedRods: ['flimsy'],
+                activeBait: 'none',
+                baits: { worm: 5, coral: 0, squid: 0, algae: 0, truffle: 0 },
+                bag: [],
+                bestiary: {},
+                level: 1,
+                xp: 0
+            };
+        }
+
+        let save = loadSave();
+        function persistSave() {
+            localStorage.setItem('fisch_arcade_save', JSON.stringify(save));
+        }
+
+        function getWallet() { return parseInt(localStorage.getItem('arcade_coins')) || 0; }
+        function setWallet(val) {
+            const next = Math.max(0, Math.round(val));
+            localStorage.setItem('arcade_coins', next);
+            document.getElementById('coins-hud').innerText = next.toLocaleString();
+        }
+        function addHubCoins(raw) {
+            const mult = parseFloat(localStorage.getItem('arcade_multiplier')) || 1.0;
+            const gained = Math.round(raw * mult);
+            setWallet(getWallet() + gained);
+            return gained;
+        }
+
+        function getRodObj() { return RODS.find(r => r.id === save.rod) || RODS[0]; }
+        function getIslandObj() { return ISLANDS.find(i => i.id === save.island) || ISLANDS[0]; }
+        function getBaitObj() { return BAITS.find(b => b.id === save.activeBait) || BAITS[0]; }
+
+        // =========================================================================
+        // 4. WEATHER & TIME CYCLE (CLEAR, RAIN, FOGGY, WINDY, AURORA BOREALIS!)
+        // =========================================================================
+        const WEATHERS = [
+            { id: 'Clear', icon: '☀️', luckMult: 1.0 },
+            { id: 'Rain', icon: '🌧️', luckMult: 1.35 },
+            { id: 'Foggy', icon: '🌫️', luckMult: 1.25 },
+            { id: 'Windy', icon: '💨', luckMult: 1.2 },
+            { id: 'Aurora Borealis', icon: '🌌', luckMult: 6.0 }
+        ];
+
+        let isNight = false;
+        let activeWeather = WEATHERS[0];
+        let weatherTimer = 90; // seconds until next weather roll
+
+        setInterval(() => {
+            weatherTimer--;
+            if (weatherTimer <= 0) {
+                isNight = !isNight;
+                const r = Math.random();
+                if (r < 0.08) activeWeather = WEATHERS[4]; // Rare natural Aurora!
+                else if (r < 0.35) activeWeather = WEATHERS[1];
+                else if (r < 0.55) activeWeather = WEATHERS[2];
+                else if (r < 0.72) activeWeather = WEATHERS[3];
+                else activeWeather = WEATHERS[0];
+                weatherTimer = activeWeather.id === 'Aurora Borealis' ? 75 : 90;
+                updateHudLabels();
+            }
+        }, 1000);
+
+        function useTotem(type) {
+            if (type === 'sundial') {
+                if (getWallet() < 500) return;
+                setWallet(getWallet() - 500);
+                isNight = !isNight;
+                playSfx('catch');
+                closeModal('shop-modal');
+                updateHudLabels();
+            } else if (type === 'aurora') {
+                if (getWallet() < 3500) return;
+                setWallet(getWallet() - 3500);
+                isNight = true;
+                activeWeather = WEATHERS[4];
+                weatherTimer = 120;
+                playSfx('mythic');
+                closeModal('shop-modal');
+                updateHudLabels();
+            }
+        }
+
+        // =========================================================================
+        // 5. FISHING STATE MACHINE (IDLE → CHARGING → SHAKING → REELING)
+        // =========================================================================
+        let fishState = 'IDLE'; // IDLE | CHARGING | SHAKING | REELING
+        let castPower = 0, castDir = 1, isPerfectCast = false;
+        let shakesLeft = 3;
+        let holdingInput = false;
+
+        // Reel Mini-Game Variables
+        let hookedFish = null;
+        let barPos = 0.35, barVel = 0, barW = 0.24;
+        let fishPos = 0.5, fishTarget = 0.5, fishMoveCd = 0;
+        let reelProgress = 0.28;
+
+        // Bobber & Splash FX
+        let bobber = { x: 0.62, y: 0.64, active: false, dip: 0 };
+        let ripples = [];
+        let splashes = [];
+        let jumpedFish = null;
+
+        function startCastInput(e) {
+            if (e && e.target.closest('.modal, .pill, .bottom-dock') && e.target.id !== 'dock-cast-btn') return;
+            if (e) e.preventDefault?.();
+            getAudio();
+            holdingInput = true;
+
+            if (fishState === 'IDLE') {
+                fishState = 'CHARGING';
+                castPower = 0;
+                castDir = 1;
+                document.getElementById('cast-meter-wrap').style.display = 'flex';
+                document.getElementById('main-hint').innerText = 'Release in the GREEN zone for a Perfect Cast!';
+            }
+        }
+
+        function endCastInput(e) {
+            holdingInput = false;
+            if (fishState === 'CHARGING') {
+                document.getElementById('cast-meter-wrap').style.display = 'none';
+                isPerfectCast = (castPower >= 74 && castPower <= 92);
+                launchBobber();
+            }
+        }
+
+        function launchBobber() {
+            fishState = 'SHAKING';
+            playSfx('cast');
+            const rod = getRodObj();
+            const bait = getBaitObj();
+            const totalLure = rod.lure + (save.activeBait !== 'none' && (save.baits[save.activeBait] || 0) > 0 ? bait.lure : 0);
+
+            bobber.active = true;
+            bobber.x = 0.44 + (castPower / 100) * 0.38;
+            bobber.y = 0.62 + Math.random() * 0.08;
+            bobber.dip = 14;
+
+            setTimeout(() => {
+                playSfx('plop');
+                ripples.push({ x: bobber.x * seaCanvas.width, y: bobber.y * seaCanvas.height, r: 4, alpha: 0.9 });
+            }, 120);
+
+            // Calculate how many shakes needed (Instant Bite on high lure rods!)
+            let baseShakes = Math.max(1, Math.round(4 - totalLure / 28) - (isPerfectCast ? 1 : 0));
+            shakesLeft = Math.max(1, baseShakes);
+
+            document.getElementById('main-hint').innerText = isPerfectCast
+                ? '✨ PERFECT CAST! Tap SHAKE to lure a fish!'
+                : 'Tap the floating SHAKE button to attract a bite!';
+            positionShakeButton();
+        }
+
+        function positionShakeButton() {
+            const btn = document.getElementById('shake-btn');
+            const minX = Math.max(90, window.innerWidth * 0.18);
+            const maxX = Math.min(window.innerWidth - 90, window.innerWidth * 0.82);
+            const minY = Math.max(120, window.innerHeight * 0.24);
+            const maxY = Math.min(window.innerHeight - 160, window.innerHeight * 0.66);
+
+            btn.style.left = `${minX + Math.random() * (maxX - minX)}px`;
+            btn.style.top = `${minY + Math.random() * (maxY - minY)}px`;
+            btn.innerText = `⚡ SHAKE! (${shakesLeft})`;
+            btn.style.display = 'block';
+        }
+
+        function handleShakeTap(e) {
+            if (e) { e.stopPropagation(); e.preventDefault(); }
+            if (fishState !== 'SHAKING') return;
+            playSfx('shake');
+            bobber.dip = 10;
+            ripples.push({ x: bobber.x * seaCanvas.width, y: bobber.y * seaCanvas.height, r: 4, alpha: 0.85 });
+            shakesLeft--;
+
+            if (shakesLeft <= 0) {
+                document.getElementById('shake-btn').style.display = 'none';
+                startReelingMinigame();
+            } else {
+                positionShakeButton();
+            }
+        }
+
+        function rollFishCatch() {
+            const rod = getRodObj();
+            const bait = getBaitObj();
+            let usedBait = false;
+            if (save.activeBait !== 'none' && (save.baits[save.activeBait] || 0) > 0) {
+                save.baits[save.activeBait]--;
+                usedBait = true;
+                if (save.baits[save.activeBait] <= 0) save.activeBait = 'none';
+            }
+
+            const totalLuck = (1 + (rod.luck + (usedBait ? bait.luck : 0) + (isPerfectCast ? 25 : 0) + (isNight ? 20 : 0)) / 100) * activeWeather.luckMult;
+
+            // Weighted Rarity Roll boosted by Luck
+            const rarityKeys = Object.keys(RARITIES);
+            const weights = rarityKeys.map((k, idx) => {
+                const base = RARITIES[k].weight;
+                if (idx >= 2) return base * Math.pow(totalLuck, 0.72);
+                return base;
+            });
+            const sumW = weights.reduce((a, b) => a + b, 0);
+            let r = Math.random() * sumW;
+            let chosenRarity = 'Common';
+            for (let i = 0; i < rarityKeys.length; i++) {
+                if (r < weights[i]) { chosenRarity = rarityKeys[i]; break; }
+                r -= weights[i];
+            }
+
+            const pool = FISH_DB.filter(f => f.island === save.island && f.rarity === chosenRarity);
+            const fallback = FISH_DB.filter(f => f.island === save.island);
+            const species = pool.length > 0 ? pool[Math.floor(Math.random() * pool.length)] : fallback[Math.floor(Math.random() * fallback.length)];
+
+            // Weight & Mutation Roll
+            const rawWeight = species.minW + Math.random() * (species.maxW - species.minW);
+            let mutation = null;
+
+            if (rod.id === 'aurora' && Math.random() < 0.16) mutation = MUTATIONS.find(m => m.name === 'Aurora');
+            else if (rod.id === 'trident' && Math.random() < 0.28) mutation = MUTATIONS.find(m => m.name === 'Atlantean');
+            else if (activeWeather.id === 'Aurora Borealis' && Math.random() < 0.22) mutation = MUTATIONS.find(m => m.name === 'Aurora');
+            else {
+                for (const m of MUTATIONS) {
+                    if (Math.random() < m.chance * Math.min(2.2, totalLuck * 0.5)) {
+                        mutation = m; break;
+                    }
+                }
+            }
+
+            const finalWeight = Math.round((mutation && mutation.name === 'Giant' ? rawWeight * 2.2 : rawWeight) * 10) / 10;
+            const sizeMult = 0.8 + ((rawWeight - species.minW) / Math.max(0.1, species.maxW - species.minW)) * 0.7;
+            const finalVal = Math.round(species.val * sizeMult * (mutation ? mutation.mult : 1));
+
+            return {
+                uid: Date.now() + Math.random(),
+                speciesId: species.id,
+                name: species.name,
+                icon: species.icon,
+                rarity: species.rarity,
+                weight: finalWeight,
+                mutation: mutation ? mutation.name : null,
+                mutColor: mutation ? mutation.color : null,
+                value: finalVal,
+                locked: species.rarity === 'Mythical' || species.rarity === 'Exotic'
+            };
+        }
+
+        function startReelingMinigame() {
+            fishState = 'REELING';
+            playSfx('bite');
+            hookedFish = rollFishCatch();
+
+            const rod = getRodObj();
+            barW = Math.min(0.46, 0.16 + rod.control);
+            barPos = 0.5 - barW / 2;
+            barVel = 0;
+            fishPos = 0.5;
+            fishTarget = 0.5;
+            fishMoveCd = 20;
+            reelProgress = 0.30;
+
+            const rMeta = RARITIES[hookedFish.rarity];
+            document.getElementById('reel-fish-marker').innerText = hookedFish.icon;
+            document.getElementById('reel-fish-hint').innerText = `${hookedFish.rarity.toUpperCase()} BITE!`;
+            document.getElementById('reel-fish-hint').style.color = rMeta.color;
+            document.getElementById('reel-speed-mod').innerText = `HOLD = RIGHT | RELEASE = LEFT`;
+            document.getElementById('reel-control-bar').style.width = `${barW * 100}%`;
+            document.getElementById('reel-ui').style.display = 'block';
+            document.getElementById('main-hint').innerText = 'Hold Click / Touch / [SPACE] to move bar RIGHT, release for LEFT!';
+            updateHudLabels();
+        }
+
+        function finishCatch(success) {
+            document.getElementById('reel-ui').style.display = 'none';
+            fishState = 'IDLE';
+            bobber.active = false;
+            document.getElementById('main-hint').innerText = 'Hold Click / Touch / [SPACE] anywhere on the water to Cast!';
+
+            if (!success) {
+                playSfx('snap');
+                showCatchBanner('LINE SNAPPED!', 'The fish escaped!', 'Upgrade to Steady Rod for a wider bar!', '#ef4444');
+                return;
+            }
+
+            const f = hookedFish;
+            const rMeta = RARITIES[f.rarity];
+            const isRare = f.rarity === 'Legendary' || f.rarity === 'Mythical' || f.rarity === 'Exotic';
+            playSfx(isRare ? 'mythic' : 'catch');
+
+            // Splash & Jumping Fish Animation!
+            jumpedFish = {
+                x: bobber.x * seaCanvas.width,
+                y: bobber.y * seaCanvas.height,
+                vx: (seaCanvas.width * 0.22 - bobber.x * seaCanvas.width) * 0.025,
+                vy: -11,
+                icon: f.icon,
+                life: 1.0
+            };
+            for (let i = 0; i < 18; i++) {
+                splashes.push({
+                    x: bobber.x * seaCanvas.width,
+                    y: bobber.y * seaCanvas.height,
+                    vx: (Math.random() - 0.5) * 8,
+                    vy: -Math.random() * 8 - 2,
+                    size: Math.random() * 5 + 2,
+                    color: f.mutColor || '#e0f2fe',
+                    life: 1.0
+                });
+            }
+
+            // Save to Bag, Bestiary & Level XP
+            save.bag.unshift(f);
+            const isNewSpecies = !save.bestiary[f.speciesId];
+            if (isNewSpecies) {
+                save.bestiary[f.speciesId] = { bestWeight: f.weight, count: 1 };
+                addHubCoins(100);
+            } else {
+                save.bestiary[f.speciesId].count++;
+                save.bestiary[f.speciesId].bestWeight = Math.max(save.bestiary[f.speciesId].bestWeight, f.weight);
+            }
+
+            save.xp += rMeta.xp;
+            while (save.xp >= save.level * 120) {
+                save.xp -= save.level * 120;
+                save.level++;
+                addHubCoins(save.level * 75);
+            }
+            persistSave();
+            updateHudLabels();
+
+            const title = `${f.icon} ${f.mutation ? `${f.mutation} ` : ''}${f.name}`;
+            const tag = `${f.rarity.toUpperCase()} CATCH${isNewSpecies ? ' • NEW BESTIARY (+100 🪙)' : ''}`;
+            const sub = `${f.weight} kg • Worth ${f.value.toLocaleString()} Coins${f.locked ? ' • 🔒 Auto-Locked' : ''}`;
+            showCatchBanner(tag, title, sub, f.mutColor || rMeta.color);
+        }
+
+        function showCatchBanner(tag, title, sub, color) {
+            const b = document.getElementById('catch-banner');
+            b.style.borderColor = color;
+            document.getElementById('cb-rarity').innerText = tag;
+            document.getElementById('cb-rarity').style.color = color;
+            document.getElementById('cb-name').innerText = title;
+            document.getElementById('cb-meta').innerText = sub;
+            b.classList.add('show');
+            clearTimeout(b._t);
+            b._t = setTimeout(() => b.classList.remove('show'), 3200);
+        }
+
+        // =========================================================================
+        // 6. MODALS: ISLANDS, SHOP (RODS/BAIT/TOTEMS), BAG + APPRAISER & BESTIARY
+        // =========================================================================
+        function closeModal(id) { document.getElementById(id).style.display = 'none'; }
+
+        function openIslandsModal() {
+            const grid = document.getElementById('islands-grid');
+            const coins = getWallet();
+            grid.innerHTML = ISLANDS.map(isl => {
+                const unlocked = save.unlockedIslands.includes(isl.id);
+                const current = save.island === isl.id;
+                const count = FISH_DB.filter(f => f.island === isl.id && save.bestiary[f.id]).length;
+                return `
+                    <div class="item-card ${current ? 'equipped' : ''}">
+                        <div>
+                            <div class="item-title">${isl.icon} ${isl.name}</div>
+                            <div class="item-desc">${isl.desc}</div>
+                            <div class="stat-chips" style="margin-top:6px;">
+                                <span class="chip">📖 ${count}/6 Species</span>
+                            </div>
+                        </div>
+                        <button class="action-btn ${current ? 'emerald' : ''}" ${current || (!unlocked && coins < isl.cost) ? 'disabled' : ''} onclick="travelIsland('${isl.id}')">
+                            ${current ? 'Docked Here ✔' : (unlocked ? '⛵ Sail Here' : `Unlock (${isl.cost.toLocaleString()} 🪙)`)}
+                        </button>
+                    </div>
+                `;
+            }).join('');
+            document.getElementById('islands-modal').style.display = 'flex';
+        }
+
+        function travelIsland(id) {
+            const isl = ISLANDS.find(i => i.id === id);
+            if (!isl) return;
+            if (!save.unlockedIslands.includes(id)) {
+                if (getWallet() < isl.cost) return;
+                setWallet(getWallet() - isl.cost);
+                save.unlockedIslands.push(id);
+            }
+            save.island = id;
+            persistSave();
+            playSfx('cast');
+            updateHudLabels();
+            closeModal('islands-modal');
+        }
+
+        let currentShopTab = 'rods';
+        function openShopModal(tab = 'rods') {
+            currentShopTab = tab;
+            setShopTab(tab);
+            document.getElementById('shop-modal').style.display = 'flex';
+        }
+
+        function setShopTab(tab) {
+            currentShopTab = tab;
+            ['rods', 'bait', 'totems'].forEach(t => document.getElementById(`stab-${t}`).classList.toggle('active', t === tab));
+            const grid = document.getElementById('shop-grid');
+            const coins = getWallet();
+
+            if (tab === 'rods') {
+                grid.innerHTML = RODS.map(r => {
+                    const owned = save.ownedRods.includes(r.id);
+                    const eq = save.rod === r.id;
+                    return `
+                        <div class="item-card ${eq ? 'equipped' : ''}">
+                            <div>
+                                <div class="item-title" style="color:${r.color}">🎣 ${r.name}</div>
+                                <div class="item-desc">${r.desc}</div>
+                                <div class="stat-chips" style="margin-top:6px;">
+                                    <span class="chip">🍀 +${r.luck}% Luck</span>
+                                    <span class="chip">⚡ +${r.lure}% Lure</span>
+                                    <span class="chip">📏 ${Math.round(r.control * 100)}% Bar</span>
+                                </div>
+                            </div>
+                            <button class="action-btn ${eq ? 'emerald' : ''}" ${eq || (!owned && coins < r.cost) ? 'disabled' : ''} onclick="buyOrEquipRod('${r.id}')">
+                                ${eq ? 'Equipped ✔' : (owned ? 'Equip' : `Buy (${r.cost.toLocaleString()} 🪙)`)}
+                            </button>
+                        </div>
+                    `;
+                }).join('');
+            } else if (tab === 'bait') {
+                grid.innerHTML = BAITS.map(b => {
+                    const ownedQty = b.id === 'none' ? '∞' : (save.baits[b.id] || 0);
+                    const active = save.activeBait === b.id;
+                    return `
+                        <div class="item-card ${active ? 'equipped' : ''}">
+                            <div>
+                                <div class="item-title">🪱 ${b.name}</div>
+                                <div class="item-desc">${b.desc}</div>
+                                <div class="stat-chips" style="margin-top:6px;">
+                                    <span class="chip">Owned: ${ownedQty}</span>
+                                    <span class="chip">🍀 +${b.luck}%</span>
+                                </div>
+                            </div>
+                            <div style="display:flex; gap:6px;">
+                                ${b.cost > 0 ? `<button class="action-btn gold" ${coins < b.cost ? 'disabled' : ''} onclick="buyBait('${b.id}')">Buy ${b.cost} 🪙</button>` : ''}
+                                <button class="action-btn ${active ? 'emerald' : 'subtle'}" ${(b.id !== 'none' && ownedQty <= 0) || active ? 'disabled' : ''} onclick="equipBait('${b.id}')">${active ? 'Active' : 'Use'}</button>
+                            </div>
+                        </div>
+                    `;
+                }).join('');
+            } else {
+                grid.innerHTML = `
+                    <div class="item-card">
+                        <div>
+                            <div class="item-title">☀️ Sundial Totem</div>
+                            <div class="item-desc">Instantly switches between Day & Night (+20% Luck at night).</div>
+                        </div>
+                        <button class="action-btn gold" ${coins < 500 ? 'disabled' : ''} onclick="useTotem('sundial')">Activate (500 🪙)</button>
+                    </div>
+                    <div class="item-card">
+                        <div>
+                            <div class="item-title" style="color:#34d399;">🌌 Aurora Totem</div>
+                            <div class="item-desc">Summons an Aurora Borealis for 2 minutes: <strong>6.0X LUCK</strong> & Aurora Mutations!</div>
+                        </div>
+                        <button class="action-btn emerald" ${coins < 3500 ? 'disabled' : ''} onclick="useTotem('aurora')">Summon Aurora (3,500 🪙)</button>
+                    </div>
+                `;
+            }
+        }
+
+        function buyOrEquipRod(id) {
+            const r = RODS.find(x => x.id === id);
+            if (!r) return;
+            if (!save.ownedRods.includes(id)) {
+                if (getWallet() < r.cost) return;
+                setWallet(getWallet() - r.cost);
+                save.ownedRods.push(id);
+                playSfx('mythic');
+            } else playSfx('shake');
+            save.rod = id;
+            persistSave();
+            updateHudLabels();
+            setShopTab('rods');
+        }
+
+        function buyBait(id) {
+            const b = BAITS.find(x => x.id === id);
+            if (!b || getWallet() < b.cost) return;
+            setWallet(getWallet() - b.cost);
+            save.baits[id] = (save.baits[id] || 0) + b.qty;
+            save.activeBait = id;
+            persistSave();
+            playSfx('catch');
+            updateHudLabels();
+            setShopTab('bait');
+        }
+
+        function equipBait(id) {
+            save.activeBait = id;
+            persistSave();
+            playSfx('shake');
+            updateHudLabels();
+            setShopTab('bait');
+        }
+
+        function openBagModal() {
+            renderBagList();
+            document.getElementById('bag-modal').style.display = 'flex';
+        }
+
+        function renderBagList() {
+            const list = document.getElementById('bag-list');
+            const unlockedVal = save.bag.filter(f => !f.locked).reduce((s, f) => s + f.value, 0);
+            document.getElementById('bag-total-val').innerText = `Unlocked Value: ${unlockedVal.toLocaleString()} Coins (${save.bag.length} Fish)`;
+
+            if (save.bag.length === 0) {
+                list.innerHTML = `<div style="text-align:center; padding:30px; color:var(--muted);">Your fish bag is empty — cast your line into the water!</div>`;
+                return;
+            }
+
+            list.innerHTML = save.bag.map((f, idx) => {
+                const rCol = RARITIES[f.rarity]?.color || '#fff';
+                const appCost = Math.max(50, Math.round(f.value * 0.25));
+                return `
+                    <div class="fish-row" style="border-color:${f.mutColor || rCol}44;">
+                        <div>
+                            <div style="font-family:'Fredoka',sans-serif; font-size:0.96rem; color:${f.mutColor || rCol};">
+                                ${f.icon} ${f.mutation ? `[${f.mutation}] ` : ''}${f.name}
+                            </div>
+                            <div style="font-family:'JetBrains Mono',monospace; font-size:0.68rem; color:var(--muted);">
+                                ${f.rarity} • ${f.weight} kg • <strong style="color:var(--gold);">${f.value.toLocaleString()} 🪙</strong>
+                            </div>
+                        </div>
+                        <div style="display:flex; gap:6px;">
+                            <button class="pill" style="padding:5px 9px; font-size:0.68rem;" onclick="toggleLockFish(${idx})">${f.locked ? '🔒 Locked' : '🔓 Lock'}</button>
+                            <button class="pill" style="padding:5px 9px; font-size:0.68rem; color:var(--purple);" onclick="appraiseFish(${idx})">✨ Appraise (${appCost} 🪙)</button>
+                            ${!f.locked ? `<button class="pill" style="padding:5px 9px; font-size:0.68rem; color:var(--emerald);" onclick="sellSingleFish(${idx})">Sell</button>` : ''}
+                        </div>
+                    </div>
+                `;
+            }).join('');
+        }
+
+        function toggleLockFish(idx) {
+            if (!save.bag[idx]) return;
+            save.bag[idx].locked = !save.bag[idx].locked;
+            persistSave();
+            renderBagList();
+        }
+
+        function appraiseFish(idx) {
+            const f = save.bag[idx];
+            if (!f) return;
+            const cost = Math.max(50, Math.round(f.value * 0.25));
+            if (getWallet() < cost) return;
+            setWallet(getWallet() - cost);
+
+            const sp = FISH_DB.find(x => x.id === f.speciesId);
+            const rawW = sp.minW + Math.random() * (sp.maxW - sp.minW) * 1.25;
+            let mut = null;
+            for (const m of MUTATIONS) {
+                if (Math.random() < m.chance * 2.2) { mut = m; break; }
+            }
+            f.mutation = mut ? mut.name : null;
+            f.mutColor = mut ? mut.color : null;
+            f.weight = Math.round((mut && mut.name === 'Giant' ? rawW * 2.2 : rawW) * 10) / 10;
+            const sizeMult = 0.8 + ((rawW - sp.minW) / Math.max(0.1, sp.maxW - sp.minW)) * 0.8;
+            f.value = Math.round(sp.val * sizeMult * (mut ? mut.mult : 1));
+
+            playSfx(mut ? 'mythic' : 'shake');
+            persistSave();
+            renderBagList();
+        }
+
+        function sellSingleFish(idx) {
+            const f = save.bag[idx];
+            if (!f || f.locked) return;
+            addHubCoins(f.value);
+            save.bag.splice(idx, 1);
+            playSfx('catch');
+            persistSave();
+            updateHudLabels();
+            renderBagList();
+        }
+
+        function sellAllUnlockedFish() {
+            let total = 0;
+            save.bag = save.bag.filter(f => {
+                if (f.locked) return true;
+                total += f.value;
+                return false;
+            });
+            if (total > 0) {
+                addHubCoins(total);
+                playSfx('catch');
+                persistSave();
+                updateHudLabels();
+                renderBagList();
+            }
+        }
+
+        let bestiaryFilter = 'moosewood';
+        function openBestiaryModal() {
+            bestiaryFilter = save.island;
+            renderBestiary();
+            document.getElementById('bestiary-modal').style.display = 'flex';
+        }
+
+        function renderBestiary() {
+            const discovered = Object.keys(save.bestiary).length;
+            const pct = Math.round((discovered / FISH_DB.length) * 100);
+            document.getElementById('bestiary-progress-text').innerText = `${discovered} / ${FISH_DB.length} Species Discovered (${pct}%)`;
+
+            document.getElementById('bestiary-tabs').innerHTML = ISLANDS.map(i => `
+                <button class="m-tab ${bestiaryFilter === i.id ? 'active' : ''}" onclick="bestiaryFilter='${i.id}'; renderBestiary();">${i.icon} ${i.name}</button>
+            `).join('');
+
+            const list = FISH_DB.filter(f => f.island === bestiaryFilter);
+            document.getElementById('bestiary-grid').innerHTML = list.map(f => {
+                const rec = save.bestiary[f.id];
+                const col = RARITIES[f.rarity].color;
+                return `
+                    <div class="item-card" style="border-color:${rec ? col : '#1e293b'}; opacity:${rec ? 1 : 0.65};">
+                        <div>
+                            <div class="item-title" style="color:${rec ? col : '#64748b'};">${rec ? f.icon : '❓'} ${rec ? f.name : 'Undiscovered'}</div>
+                            <div class="item-desc">${f.rarity} • Base ${f.val} 🪙</div>
+                            ${rec ? `<div class="stat-chips" style="margin-top:6px;"><span class="chip">Caught: ${rec.count}</span><span class="chip">Max: ${rec.bestWeight}kg</span></div>` : ''}
+                        </div>
+                    </div>
+                `;
+            }).join('');
+        }
+
+        function updateHudLabels() {
+            const isl = getIslandObj();
+            const rod = getRodObj();
+            const baitQty = save.activeBait === 'none' ? '' : ` (${save.baits[save.activeBait] || 0})`;
+
+            document.getElementById('island-hud-title').innerText = `${isl.icon} ${isl.name}`;
+            document.getElementById('weather-hud-sub').innerText = `${isNight ? '🌙 NIGHT' : '☀️ DAY'} • ${activeWeather.icon} ${activeWeather.id.toUpperCase()} • ${activeWeather.luckMult}x LUCK`;
+            document.getElementById('rod-hud-pill').innerText = `🎣 ${rod.name}`;
+            document.getElementById('bait-hud-pill').innerText = `🪱 ${getBaitObj().name.split(' (')[0]}${baitQty}`;
+            document.getElementById('level-hud-pill').innerText = `⭐ Lv.${save.level}`;
+            document.getElementById('coins-hud').innerText = getWallet().toLocaleString();
+            document.getElementById('bag-count-ui').innerText = save.bag.length;
+            document.getElementById('bestiary-count-ui').innerText = `${Object.keys(save.bestiary).length}/${FISH_DB.length}`;
+        }
+
+        // =========================================================================
+        // 7. INPUT LISTENERS (WATER CLICK/TOUCH + SPACEBAR)
+        // =========================================================================
+        const seaCanvas = document.getElementById('sea-canvas');
+        const ctx = seaCanvas.getContext('2d');
+
+        function resizeCanvas() {
+            seaCanvas.width = window.innerWidth;
+            seaCanvas.height = window.innerHeight;
+        }
+        window.addEventListener('resize', resizeCanvas);
+        resizeCanvas();
+
+        seaCanvas.addEventListener('pointerdown', startCastInput);
+        window.addEventListener('pointerup', endCastInput);
+        window.addEventListener('pointercancel', endCastInput);
+
+        window.addEventListener('keydown', e => {
+            if (e.code === 'Space') {
+                e.preventDefault();
+                if (fishState === 'SHAKING') handleShakeTap();
+                else if (!e.repeat) startCastInput();
+            }
+        });
+        window.addEventListener('keyup', e => {
+            if (e.code === 'Space') endCastInput();
+        });
+
+        // =========================================================================
+        // 8. 60FPS ANIMATED SEASCAPE, WEATHER, ROD ARC & REEL PHYSICS LOOP
+        // =========================================================================
+        let tClock = 0;
+        const rainDrops = Array.from({ length: 70 }, () => ({ x: Math.random(), y: Math.random(), s: Math.random() * 8 + 10 }));
+        const stars = Array.from({ length: 75 }, () => ({ x: Math.random(), y: Math.random() * 0.5, s: Math.random() * 2 + 0.8 }));
+
+        function updateGamePhysics() {
+            tClock += 0.016;
+
+            if (fishState === 'CHARGING') {
+                castPower += castDir * 2.1;
+                if (castPower >= 100) { castPower = 100; castDir = -1; }
+                if (castPower <= 0) { castPower = 0; castDir = 1; }
+                document.getElementById('cast-fill').style.width = `${castPower}%`;
+            }
+
+            if (fishState === 'REELING' && hookedFish) {
+                const rod = getRodObj();
+                const bait = getBaitObj();
+                const rMeta = RARITIES[hookedFish.rarity];
+
+                // Smooth Player Control Bar Physics (Hold = Right, Release = Left)
+                const accel = holdingInput ? 0.0022 : -0.0022;
+                barVel = Math.max(-0.022, Math.min(0.022, barVel + accel));
+                barPos += barVel;
+                if (barPos < 0) { barPos = 0; barVel = Math.abs(barVel) * 0.25; }
+                if (barPos > 1 - barW) { barPos = 1 - barW; barVel = -Math.abs(barVel) * 0.25; }
+
+                // Fish AI Movement (Calmed by Rod & Bait Resilience!)
+                const totalRes = Math.min(0.75, rod.resilience + (bait.resilience || 0));
+                const agitation = rMeta.diff * (1 - totalRes * 0.65);
+
+                fishMoveCd--;
+                if (fishMoveCd <= 0) {
+                    fishMoveCd = Math.max(16, Math.round((58 - agitation * 16) + Math.random() * 30));
+                    fishTarget = 0.06 + Math.random() * 0.88;
+                }
+                fishPos += (fishTarget - fishPos) * (0.028 + agitation * 0.024);
+
+                // Overlap Check & Progress Bar Update
+                const inside = fishPos >= barPos - 0.015 && fishPos <= barPos + barW + 0.015;
+                const barEl = document.getElementById('reel-control-bar');
+                barEl.classList.toggle('catching', inside);
+                barEl.style.left = `${barPos * 100}%`;
+                document.getElementById('reel-fish-marker').style.left = `${fishPos * 100}%`;
+
+                const tridentBoost = rod.id === 'trident' ? 1.25 : 1.0;
+                if (inside) {
+                    reelProgress += 0.0052 * rMeta.progSpeed * tridentBoost;
+                    bobber.dip = Math.sin(tClock * 24) * 5;
+                } else {
+                    reelProgress -= 0.0026;
+                }
+                reelProgress = Math.max(0, Math.min(1, reelProgress));
+                document.getElementById('reel-progress-fill').style.width = `${reelProgress * 100}%`;
+
+                if (reelProgress >= 1) finishCatch(true);
+                else if (reelProgress <= 0) finishCatch(false);
+            }
+        }
+
+        function drawSeascape() {
+            const w = seaCanvas.width, h = seaCanvas.height;
+            const horizonY = h * 0.54;
+            const isl = getIslandObj();
+            const rod = getRodObj();
+
+            // 1. Sky Gradient (Day vs Night vs Aurora vs Depths)
+            const skyGrad = ctx.createLinearGradient(0, 0, 0, horizonY);
+            if (isl.id === 'depths') {
+                skyGrad.addColorStop(0, '#120726'); skyGrad.addColorStop(1, '#3b0764');
+            } else if (isNight) {
+                skyGrad.addColorStop(0, '#040814'); skyGrad.addColorStop(1, '#112242');
+            } else {
+                skyGrad.addColorStop(0, isl.skyDay[0]); skyGrad.addColorStop(1, isl.skyDay[1]);
+            }
+            ctx.fillStyle = skyGrad;
+            ctx.fillRect(0, 0, w, horizonY);
+
+            // Stars & Moon at Night
+            if (isNight || isl.id === 'depths') {
+                stars.forEach(st => {
+                    ctx.fillStyle = `rgba(255,255,255,${0.35 + Math.abs(Math.sin(tClock * 2 + st.x * 10)) * 0.55})`;
+                    ctx.fillRect(st.x * w, st.y * h, st.s, st.s);
+                });
+                if (isl.id !== 'depths') {
+                    ctx.fillStyle = '#fef9c3';
+                    ctx.shadowColor = '#fef08a'; ctx.shadowBlur = 24;
+                    ctx.beginPath(); ctx.arc(w * 0.78, h * 0.18, 28, 0, Math.PI * 2); ctx.fill();
+                    ctx.shadowBlur = 0;
+                }
+            } else {
+                // Sun
+                ctx.fillStyle = '#fef08a';
+                ctx.shadowColor = '#facc15'; ctx.shadowBlur = 35;
+                ctx.beginPath(); ctx.arc(w * 0.78, h * 0.2, 34, 0, Math.PI * 2); ctx.fill();
+                ctx.shadowBlur = 0;
+            }
+
+            // Rippling Aurora Borealis Curtains!
+            if (activeWeather.id === 'Aurora Borealis') {
+                ctx.save();
+                for (let b = 0; b < 3; b++) {
+                    const grad = ctx.createLinearGradient(0, h * 0.05, 0, horizonY * 0.85);
+                    grad.addColorStop(0, 'rgba(52, 211, 153, 0)');
+                    grad.addColorStop(0.5, b % 2 === 0 ? 'rgba(52, 211, 153, 0.32)' : 'rgba(192, 132, 252, 0.28)');
+                    grad.addColorStop(1, 'rgba(56, 189, 248, 0)');
+                    ctx.fillStyle = grad;
+                    ctx.beginPath();
+                    ctx.moveTo(0, horizonY);
+                    for (let x = 0; x <= w; x += 30) {
+                        const y = h * (0.14 + b * 0.06) + Math.sin(x * 0.008 + tClock * 1.4 + b * 2) * 32;
+                        ctx.lineTo(x, y);
+                    }
+                    ctx.lineTo(w, horizonY);
+                    ctx.closePath();
+                    ctx.fill();
+                }
+                ctx.restore();
+            }
+
+            // 2. Distant Island Silhouette & Landmarks
+            ctx.fillStyle = isl.landHex;
+            ctx.beginPath();
+            ctx.moveTo(w * 0.45, horizonY);
+            ctx.quadraticCurveTo(w * 0.65, horizonY - 125, w * 0.88, horizonY);
+            ctx.closePath();
+            ctx.fill();
+
+            if (isl.theme === 'volcano') {
+                // Glowing Roslit Volcano Lava Vent
+                ctx.fillStyle = '#f97316';
+                ctx.beginPath(); ctx.arc(w * 0.66, horizonY - 62, 16, 0, Math.PI * 2); ctx.fill();
+            } else if (isl.theme === 'forest') {
+                // Moosewood Lighthouse
+                ctx.fillStyle = '#f8fafc';
+                ctx.fillRect(w * 0.65, horizonY - 115, 16, 52);
+                ctx.fillStyle = '#ef4444';
+                ctx.fillRect(w * 0.65, horizonY - 98, 16, 12);
+                ctx.fillStyle = '#fef08a';
+                ctx.beginPath(); ctx.arc(w * 0.65 + 8, horizonY - 120, 7, 0, Math.PI * 2); ctx.fill();
+            }
+
+            // 3. Multi-Layered Animated Ocean Water
+            const waterGrad = ctx.createLinearGradient(0, horizonY, 0, h);
+            waterGrad.addColorStop(0, isl.waterHex);
+            waterGrad.addColorStop(1, '#030a17');
+            ctx.fillStyle = waterGrad;
+            ctx.fillRect(0, horizonY, w, h - horizonY);
+
+            ctx.strokeStyle = 'rgba(255, 255, 255, 0.12)';
+            ctx.lineWidth = 2;
+            for (let row = 0; row < 6; row++) {
+                const wy = horizonY + 25 + row * 48;
+                ctx.beginPath();
+                for (let x = 0; x <= w; x += 26) {
+                    const dy = Math.sin(x * 0.015 + tClock * (1.8 + row * 0.25) + row) * (4 + row * 1.1);
+                    if (x === 0) ctx.moveTo(x, wy + dy); else ctx.lineTo(x, wy + dy);
+                }
+                ctx.stroke();
+            }
+
+            // 4. Wooden Pier & Angler Silhouette on Left
+            const dockY = h * 0.67;
+            const dockW = Math.min(260, w * 0.32);
+            ctx.fillStyle = '#451a03';
+            ctx.fillRect(dockW - 24, dockY, 16, h - dockY);
+            ctx.fillRect(30, dockY, 16, h - dockY);
+            ctx.fillStyle = '#78350f';
+            ctx.fillRect(0, dockY - 14, dockW, 18);
+
+            // Stylized Angler + Bending Fishing Rod
+            const px = dockW - 42, py = dockY - 14;
+            ctx.fillStyle = '#0f172a';
+            ctx.fillRect(px - 10, py - 46, 20, 32); // Torso
+            ctx.beginPath(); ctx.arc(px, py - 56, 11, 0, Math.PI * 2); ctx.fill(); // Head
+            ctx.fillStyle = '#1e293b';
+            ctx.fillRect(px - 9, py - 14, 7, 16);
+            ctx.fillRect(px + 2, py - 14, 7, 16);
+
+            const rodTipX = px + 95;
+            const bend = fishState === 'REELING' ? (24 + Math.sin(tClock * 18) * 8) : (fishState === 'CHARGING' ? -12 : 4);
+            const rodTipY = py - 88 + bend;
+
+            ctx.strokeStyle = rod.color;
+            ctx.lineWidth = 4;
+            ctx.beginPath();
+            ctx.moveTo(px + 8, py - 32);
+            ctx.quadraticCurveTo(px + 55, py - 78, rodTipX, rodTipY);
+            ctx.stroke();
+
+            // 5. Fishing Line & Bobber
+            if (bobber.active) {
+                if (bobber.dip > 0) bobber.dip *= 0.88;
+                const bx = bobber.x * w;
+                const by = bobber.y * h + bobber.dip + Math.sin(tClock * 4) * 3;
+
+                ctx.strokeStyle = 'rgba(255, 255, 255, 0.65)';
+                ctx.lineWidth = 1.4;
+                ctx.beginPath();
+                ctx.moveTo(rodTipX, rodTipY);
+                ctx.quadraticCurveTo((rodTipX + bx) / 2, Math.max(rodTipY, by) - 18, bx, by);
+                ctx.stroke();
+
+                // Red & White Bobber
+                ctx.fillStyle = '#ef4444';
+                ctx.beginPath(); ctx.arc(bx, by, 7, Math.PI, 0); ctx.fill();
+                ctx.fillStyle = '#ffffff';
+                ctx.beginPath(); ctx.arc(bx, by, 7, 0, Math.PI); ctx.fill();
+            }
+
+            // 6. Ripples, Splashes & Jumping Fish
+            for (let i = ripples.length - 1; i >= 0; i--) {
+                const rp = ripples[i];
+                rp.r += 1.4; rp.alpha -= 0.02;
+                if (rp.alpha <= 0) { ripples.splice(i, 1); continue; }
+                ctx.strokeStyle = `rgba(224, 242, 254, ${rp.alpha})`;
+                ctx.lineWidth = 2;
+                ctx.beginPath(); ctx.ellipse(rp.x, rp.y, rp.r * 1.8, rp.r * 0.55, 0, 0, Math.PI * 2); ctx.stroke();
+            }
+
+            for (let i = splashes.length - 1; i >= 0; i--) {
+                const sp = splashes[i];
+                sp.x += sp.vx; sp.y += sp.vy; sp.vy += 0.35; sp.life -= 0.025;
+                if (sp.life <= 0) { splashes.splice(i, 1); continue; }
+                ctx.fillStyle = sp.color;
+                ctx.globalAlpha = sp.life;
+                ctx.beginPath(); ctx.arc(sp.x, sp.y, sp.size, 0, Math.PI * 2); ctx.fill();
+                ctx.globalAlpha = 1;
+            }
+
+            if (jumpedFish) {
+                jumpedFish.x += jumpedFish.vx;
+                jumpedFish.y += jumpedFish.vy;
+                jumpedFish.vy += 0.35;
+                jumpedFish.life -= 0.018;
+                ctx.font = '38px sans-serif';
+                ctx.textAlign = 'center';
+                ctx.fillText(jumpedFish.icon, jumpedFish.x, jumpedFish.y);
+                if (jumpedFish.life <= 0) jumpedFish = null;
+            }
+
+            // 7. Weather Overlay (Rain / Snow / Fog)
+            if (activeWeather.id === 'Rain' || isl.theme === 'snow') {
+                const isSnow = isl.theme === 'snow';
+                ctx.strokeStyle = 'rgba(186, 230, 253, 0.45)';
+                ctx.fillStyle = 'rgba(255, 255, 255, 0.7)';
+                rainDrops.forEach(d => {
+                    d.y += (isSnow ? 0.003 : 0.022);
+                    d.x += (isSnow ? Math.sin(tClock + d.s) * 0.001 : -0.003);
+                    if (d.y > 1) { d.y = 0; d.x = Math.random(); }
+                    if (isSnow) {
+                        ctx.beginPath(); ctx.arc(d.x * w, d.y * h, 2.5, 0, Math.PI * 2); ctx.fill();
+                    } else {
+                        ctx.beginPath(); ctx.moveTo(d.x * w, d.y * h); ctx.lineTo(d.x * w - 4, d.y * h + 14); ctx.stroke();
+                    }
+                });
+            } else if (activeWeather.id === 'Foggy') {
+                ctx.fillStyle = 'rgba(203, 213, 225, 0.14)';
+                ctx.fillRect(0, 0, w, h);
+            }
+        }
+
+        function loop() {
+            updateGamePhysics();
+            drawSeascape();
+            requestAnimationFrame(loop);
+        }
+
+        document.addEventListener('DOMContentLoaded', () => {
+            updateHudLabels();
+            loop();
+        });
+    </script>
+</body>
+</html>
